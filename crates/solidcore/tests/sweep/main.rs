@@ -19,6 +19,8 @@ mod curve_cache_memo;
 mod curve_sweep_from_faces_box;
 #[path = "../derive_revolved_supports.rs"]
 mod derive_revolved_supports;
+#[path = "../exact_half_turn_sweep.rs"]
+mod exact_half_turn_sweep;
 #[path = "../fork_3ae7bfa_drafted_cone_wall.rs"]
 mod fork_3ae7bfa_drafted_cone_wall;
 #[path = "../fork_5df5b27_ring_of_arcs.rs"]

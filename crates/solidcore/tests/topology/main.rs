@@ -25,6 +25,8 @@ mod cut_stitch_under_kernel_callbacks;
 mod delete_inner_loop;
 #[path = "../edge_properties_hold_their_accuracy.rs"]
 mod edge_properties_hold_their_accuracy;
+#[path = "../exact_cap_plane.rs"]
+mod exact_cap_plane;
 #[path = "../face37_winding_hulls.rs"]
 mod face37_winding_hulls;
 #[path = "../face_loop_orientation_pole_point_test.rs"]
