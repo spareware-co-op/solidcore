@@ -1961,24 +1961,22 @@ fn a_coil_cut_from_a_circle_on_a_shafts_end_face_builds_like_its_mirror_image() 
 ///
 /// Fork (spareware-co-op/solidcore): the original goes on to say that from 2.05e-5 to 2.4e-5,
 /// where the seam's end vertex is past both tolerances but within their sum, the cut is valid,
-/// and tests 2.2e-5 and 2.4e-5. That holds only for the wall the original's turn by
+/// and tests 2.2e-5 and 2.4e-5. That held only for the wall the original's turn by
 /// `180 * PI / 180` rounds (the sine of that angle in binary64 is 1.2e-16, not 0, so the wall's
-/// Y and Z axes come out an ulp off the mirror image). At the original's own code (its main at
-/// 41f2fdc04, without the fork's commits) the cut is refused (`Defect`, stage `Classify`: every
-/// region of the result void) at 2.18e-5, 2.205e-5, 2.21e-5, 2.22e-5, 2.25e-5 and 2.35e-5;
-/// and the same circle with its normal reversed and swept along it, so with no turn and the
-/// wall's frame exactly the mirror image, is refused there at 2.05e-5, from 2.15e-5 to 2.21e-5
-/// and from 2.25e-5 to 2.5e-5, at 2.2e-5 and 2.4e-5 too. The fork's exact half-turn
-/// (`Axis2Placement::half_turn_about_x`) gives this wall that frame, and the same cuts bit for
-/// bit. So the window is an open fault of the boolean for either frame, not of the turn: its
-/// distances are tested in `a_cut_whose_seam_end_lies_past_both_tolerances_is_valid`, ignored
-/// until the fault is fixed, and this test keeps the distances on either side of it.
+/// Y and Z axes came out an ulp off the mirror image). The same circle with its normal reversed
+/// and swept along it is turned by nothing, and its wall's frame is exactly the mirror image:
+/// the boolean refuses that cut at most of the window's distances, the original's code and this
+/// one alike, and the fork's exact half-turn gives the swept-against wall that same frame. So
+/// the window is an open fault of the boolean for either frame, not of the turn: its distances
+/// are tested in `a_cut_whose_seam_end_lies_past_both_tolerances_is_refused_where_named`, which
+/// holds the refusals to the exact distances named there, and this test keeps the distances on
+/// either side of it.
 #[test]
 fn a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid() {
     all_fixes();
-    let exact = volume(&seam_cut(0.0).unwrap());
+    let exact = volume(&seam_cut(0.0, false).unwrap());
     // (1e-6 off, the cut is no solid, before this change too: #14840; 2.05e-5 to 2.5e-5, the
-    // open fault of `a_cut_whose_seam_end_lies_past_both_tolerances_is_valid`)
+    // open fault of `a_cut_whose_seam_end_lies_past_both_tolerances_is_refused_where_named`)
     for d in [
         1e-9,
         1e-7,
@@ -1993,37 +1991,68 @@ fn a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid() {
         3e-5,
         1e-4,
     ] {
-        if let Err(e) = seam_cut_holds(d, exact) {
+        if let Err(e) = seam_cut_holds(d, exact, false) {
             panic!("{e}");
         }
     }
 }
 
-/// Open fault (fork): the distances `a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid`
-/// leaves out, from 2.05e-5 to 2.5e-5, where the seam's end vertex is past both tolerances but
-/// within their sum. The cut should be one valid solid there as on either side; the boolean
-/// refuses most of these distances for the exactly turned wall, and some of them at the
-/// original's own code (see that test). Run it with
-/// `cargo test -p solidcore-ops --test boolean -- --ignored a_cut_whose_seam_end`.
+/// The window of `a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid`, where
+/// the seam's end vertex is past both tolerances but within their sum.
+const SEAM_WINDOW: [f64; 10] = [
+    2.05e-5, 2.1e-5, 2.15e-5, 2.2e-5, 2.25e-5, 2.3e-5, 2.35e-5, 2.4e-5, 2.45e-5, 2.5e-5,
+];
+
+/// The distances of [`SEAM_WINDOW`] at which the boolean refuses the cut (an open fault of the
+/// boolean: every region of the result void, `SM_ERR`), with either sweep.
+const SEAM_WINDOW_REFUSED: [f64; 9] = [
+    2.05e-5, 2.15e-5, 2.2e-5, 2.25e-5, 2.3e-5, 2.35e-5, 2.4e-5, 2.45e-5, 2.5e-5,
+];
+
+/// Open fault (fork): the cut of `a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid`
+/// across its window should be one valid solid at every distance, as on either side of it. The
+/// boolean refuses it at exactly [`SEAM_WINDOW_REFUSED`], and the cause is the boolean's, not the
+/// sweep's turn: the circle with its normal reversed and swept along it, which no turn touches
+/// and whose wall's frame is exactly the mirror image, is refused at the same distances, and at
+/// the others both sweeps give one valid solid of the same volume, bit for bit. A distance that
+/// starts to pass, or another that starts to be refused, fails this test: the fault moved, and
+/// this list and the named fault of geom-solidcore that repeats it (SC-9,
+/// spareware-co-op/spareware#1478) are updated with its cause.
 #[test]
-#[ignore = "open fault: the boolean refuses this cut at most distances from 2.05e-5 to 2.5e-5 \
-            (every region of the result void), at the original's code too"]
-fn a_cut_whose_seam_end_lies_past_both_tolerances_is_valid() {
+fn a_cut_whose_seam_end_lies_past_both_tolerances_is_refused_where_named() {
     all_fixes();
-    let exact = volume(&seam_cut(0.0).unwrap());
-    let failed: Vec<String> = (0..10)
-        .map(|i| (2.05 + 0.05 * f64::from(i)) * 1e-5)
-        .filter_map(|d| seam_cut_holds(d, exact).err())
-        .collect();
-    assert!(failed.is_empty(), "{}", failed.join("\n"));
+    let exact = volume(&seam_cut(0.0, false).unwrap());
+    let mut wrong = Vec::new();
+    for d in SEAM_WINDOW {
+        let named = SEAM_WINDOW_REFUSED.contains(&d);
+        let mut volumes = Vec::new();
+        for reversed in [false, true] {
+            match (seam_cut(d, reversed), named) {
+                (Err(e), true) if e == format!("d {d}: Status(1001)") => {}
+                (Ok(r), false) => match seam_body_holds(d, exact, &r) {
+                    Ok(()) => volumes.push(volume(&r).to_bits()),
+                    Err(e) => wrong.push(format!("reversed {reversed} {e}")),
+                },
+                (Ok(_), true) => {
+                    wrong.push(format!("reversed {reversed} d {d}: built, named refused"));
+                }
+                (Err(e), _) => wrong.push(format!("reversed {reversed} {e}")),
+            }
+        }
+        if volumes.len() == 2 && volumes[0] != volumes[1] {
+            wrong.push(format!("d {d}: the two sweeps' volumes differ"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// The radius of the circle of [`seam_cut`].
 const SEAM_CUT_RADIUS: f64 = 4.716_990_566_008_734;
 
 /// The cut of `a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid`, the
-/// circle's centre `d` off the bar's edge, or the boolean's refusal in words.
-fn seam_cut(d: f64) -> Result<Body, String> {
+/// circle's centre `d` off the bar's edge, or the boolean's refusal in words. `reversed` sweeps
+/// the circle along its normal, reversed, rather than against it, so the sweep turns nothing.
+fn seam_cut(d: f64, reversed: bool) -> Result<Body, String> {
     let (y0, z1, yc, z2) = (
         16.423877938511588,
         13.06859205815335,
@@ -2058,7 +2087,7 @@ fn seam_cut(d: f64) -> Result<Body, String> {
     let centre = [20.4216146277246, yc + d * s, z2 - d * s];
     let circle = [Curve::Arc {
         center: centre,
-        axis: [0.0, s, s],
+        axis: if reversed { [0.0, -s, -s] } else { [0.0, s, s] },
         reference: [1.0, 0.0, 0.0],
         radius: SEAM_CUT_RADIUS,
         start: 0.0,
@@ -2082,8 +2111,13 @@ fn seam_cut(d: f64) -> Result<Body, String> {
 
 /// Whether the [`seam_cut`] `d` off is one valid solid whose volume is within what the wall's
 /// move allows of `exact`, the volume at 0; what fails in words.
-fn seam_cut_holds(d: f64, exact: f64) -> Result<(), String> {
-    let r = seam_cut(d)?;
+fn seam_cut_holds(d: f64, exact: f64, reversed: bool) -> Result<(), String> {
+    seam_body_holds(d, exact, &seam_cut(d, reversed)?)
+}
+
+/// Whether `r`, the [`seam_cut`] `d` off, is one valid solid whose volume is within what the
+/// wall's move allows of `exact`; what fails in words.
+fn seam_body_holds(d: f64, exact: f64, r: &Body) -> Result<(), String> {
     let report = r.check(CheckLevel::All).unwrap();
     if !report.is_valid() {
         return Err(format!("d {d}: {}", report.text));
@@ -2094,7 +2128,7 @@ fn seam_cut_holds(d: f64, exact: f64) -> Result<(), String> {
     }
     // the wall moves by d: the volume by at most its perimeter times its length times d
     let bound = TAU * SEAM_CUT_RADIUS * 60.0 * d + 1e-7 * exact;
-    let v = volume(&r);
+    let v = volume(r);
     if (v - exact).abs() > bound {
         return Err(format!("d {d}: {v} vs {exact}"));
     }
