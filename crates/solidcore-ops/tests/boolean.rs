@@ -2034,7 +2034,7 @@ fn a_cut_whose_seam_end_lies_past_both_tolerances_is_refused_where_named() {
                     Err(e) => wrong.push(format!("reversed {reversed} {e}")),
                 },
                 (Ok(_), true) => {
-                    wrong.push(format!("reversed {reversed} d {d}: built, named refused"))
+                    wrong.push(format!("reversed {reversed} d {d}: built, named refused"));
                 }
                 (Err(e), _) => wrong.push(format!("reversed {reversed} {e}")),
             }
