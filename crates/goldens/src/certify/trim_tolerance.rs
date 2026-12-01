@@ -68,6 +68,13 @@ use crate::CaseContext;
 /// (values 75 and 79), matched here by hand. Value 83 is then another vertex's,
 /// 4.0000000000555115e-5 in main's macOS run and in this one alike, so not a moved tolerance.
 /// Edge 51 is raised past the old tolerance, a [`DROP_MARGIN`] raise.
+/// Fork (spareware-co-op/solidcore): `primitive.api_primitives`' `gen1108` keeps its row with
+/// the entities of the fork's topology. The fork's exact cap plane (`topology::trimming_tools`,
+/// a flat face's plane through a coordinate every loop point shares) puts the pyramid's base
+/// on its four vertices' shared z, -23.506047233519332, where the original's average gave one
+/// unit in the last place off it (-23.50604723351933). With it the four side faces are
+/// recorded one place round (values 25, 43, 61 and 79 rotate) and the edge from vertex 14 to
+/// vertex 7 is edge 4, not 0; every tolerance, vertex and other value is the same bit for bit.
 const ROWS: &str = include_str!("trim_tolerance_rows.jsonl");
 
 /// The moved edges (and vertices) this certificate does not certify yet, one per line: unit,
