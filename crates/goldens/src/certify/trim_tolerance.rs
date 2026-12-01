@@ -72,7 +72,9 @@ use crate::CaseContext;
 /// the entities of the fork's topology. The fork's exact cap plane (`topology::trimming_tools`,
 /// a flat face's plane through a coordinate every loop point shares) puts the pyramid's base
 /// on its four vertices' shared z, -23.506047233519332, where the original's average gave one
-/// unit in the last place off it (-23.50604723351933). With it the four side faces are
+/// unit in the last place off it (-23.50604723351933: the fit averages eight points, each line's
+/// start and midpoint, and the running sum of eight equal z rounds; `solidcore`'s test
+/// `gen1108s_pyramid_base_lies_at_its_corners_height`). With it the four side faces are
 /// recorded one place round (values 25, 43, 61 and 79 rotate) and the edge from vertex 14 to
 /// vertex 7 is edge 4, not 0; every tolerance, vertex and other value is the same bit for bit.
 const ROWS: &str = include_str!("trim_tolerance_rows.jsonl");

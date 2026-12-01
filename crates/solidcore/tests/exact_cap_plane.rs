@@ -24,6 +24,7 @@ use solidcore::geom::axis2_placement::Axis2Placement;
 use solidcore::primitive::api_primitives::create_cylinder;
 use solidcore::surface::surface::SurfaceKind;
 use solidcore::sweep::api_brep::create_linear_sweep;
+use solidcore::topology::trimming_tools::order_curves_into_loops;
 use solidcore::{Brep, Kernel, Point3, Vec3};
 
 /// The frames of the B-rep's planes, in face order.
@@ -111,4 +112,42 @@ fn a_polygon_swept_square_to_its_plane_has_level_caps() {
         heights.sort_by(f64::total_cmp);
         assert_eq!(heights, [z, z + 3.0], "{what}");
     }
+}
+
+#[test]
+fn gen1108s_pyramid_base_lies_at_its_corners_height() {
+    // goldens' `primitive.api_primitives` gen1108: the pyramid of length 7.776267663689849e8
+    // on the base centre below, whose base is the four lines between these corners. The plane
+    // fit takes each line as two segments, start to midpoint and midpoint to end, so it
+    // averages eight points, every one at the corners' z. The original's running sum of eight
+    // equal z is not 8 z: 3 z already rounds, and the sum ends a unit in the last place short,
+    // so its base plane lies at -23.50604723351933, an ulp off its own corners (a count that
+    // is a power of two does not make the sum exact). The cap plane takes the shared z exactly.
+    let k = Kernel::default();
+    let c = Point3::new(-15.022340623177953, -9.430966546264244, -23.506047233519332);
+    let half = 7.776267663689849e8 / 2.0;
+    let corners = [
+        c + Vec3::new(-half, -half, 0.0),
+        c + Vec3::new(half, -half, 0.0),
+        c + Vec3::new(half, half, 0.0),
+        c + Vec3::new(-half, half, 0.0),
+    ];
+    let curves: Vec<Curve> = (0..4)
+        .map(|i| {
+            Curve::from(
+                Line::create_line_segment(3, corners[i], corners[(i + 1) % 4], None).unwrap(),
+            )
+        })
+        .collect();
+    let fit = order_curves_into_loops(&k, &curves, 1e-5).unwrap();
+    assert_eq!(fit.loop_counts, [4]);
+    assert_eq!(
+        fit.plane_point.z, c.z,
+        "the base plane through the corners' z"
+    );
+    assert_eq!(fit.plane_normal, Vec3::new(0.0, 0.0, 1.0));
+    // the original's base point: the average of the eight segment starts, all at c.z
+    let original = (0..8).fold(0.0, |sum, _| sum + c.z) / 8.0;
+    assert_eq!(original, -23.50604723351933);
+    assert_eq!(original.to_bits(), c.z.to_bits() - 1);
 }
