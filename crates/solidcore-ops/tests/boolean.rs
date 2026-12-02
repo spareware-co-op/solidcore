@@ -1962,22 +1962,23 @@ fn a_coil_cut_from_a_circle_on_a_shafts_end_face_builds_like_its_mirror_image() 
 /// Fork (spareware-co-op/solidcore): the original goes on to say that from 2.05e-5 to 2.4e-5
 /// the cut is valid, and tests 2.2e-5 and 2.4e-5. Swept in steps of 1e-7 from 1.9e-5 to 3.1e-5
 /// (decision 32.111 of spareware-co-op/spareware, its sweep script and output beside it), the
-/// boolean refuses this cut from 2.01e-5 to 2.82e-5 but at 2.06e-5, 2.1e-5, 2.22e-5, 2.24e-5 and
-/// 2.34e-5: at most of those distances as a defect of its classification (every region of the
-/// result void), from 2.71e-5 to 2.76e-5 and from 2.79e-5 to 2.82e-5 as an empty result that an
-/// operand's vertex refutes; it builds again from 2.83e-5. The original's own code refuses it
-/// across that range too, at other distances (the sweep at its main, 92c615cfa), so the range is
-/// an open fault of the boolean (spareware-co-op/spareware#1478), not of the sweep's turn: the
-/// circle with its normal reversed and swept along it, which no turn touches, gives what the
-/// circle swept against it gives at every distance. `the_seam_cuts_window_is_refused_exactly_where_named`
-/// holds that range to the distances named in [`SEAM_WINDOW`], and this test keeps the
-/// distances on either side of it.
+/// boolean refused this cut from 2.01e-5 to 2.82e-5 but at five distances
+/// (spareware-co-op/spareware#1478): mostly as a defect of its classification (every region of
+/// the result void), from 2.71e-5 to 2.76e-5 and from 2.79e-5 to 2.82e-5 as an empty result that
+/// an operand's vertex refutes. There the vertex where the wall's seam ends on the circle lies
+/// `d` / sqrt 2 (1.42e-5 to 2e-5) from each of the two bar faces beside the edge and `d` from
+/// the edge itself: within the sum of the tolerances (2e-5) of both faces and outside it of the
+/// edge they share, which one point cannot be. By the coincidence rule (the larger tolerance,
+/// 1e-5) it is on neither, and the boolean now reads it so: the curve of the wall and either face
+/// meets that vertex, and runs along the circle to it, only within the larger tolerance
+/// (docs/booleans.md, "Seams and poles"). `the_seam_cut_is_one_valid_solid_across_the_window_0`
+/// to `_3` take every distance 1e-7 apart from 1.99e-5 to 2.84e-5; this test keeps the distances
+/// on either side.
 #[test]
 fn a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid() {
     all_fixes();
     let exact = volume(&seam_cut(0.0, false).unwrap().unwrap());
-    // (1e-6 off, the cut is no solid, before this change too: #14840; 2.01e-5 to 2.82e-5, the
-    // open fault of `the_seam_cuts_window_is_refused_exactly_where_named`)
+    // (1e-6 off, the cut is no solid, before this change too: #14840)
     for d in [
         1e-9,
         1e-7,
@@ -1998,89 +1999,43 @@ fn a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid() {
     }
 }
 
-/// What [`seam_cut`] gives at a distance of [`SEAM_WINDOW`].
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum SeamCut {
-    /// One valid solid, of the volume the wall's move allows.
-    Valid,
-    /// Refused by the boolean's own check of its result: `SM_ERR`, and in the kernel's words
-    /// [`SEAM_VOID`].
-    Void,
-    /// An empty result, refuted by the bar's far corner on the step's edge, which must hold
-    /// material.
-    EmptyRefuted,
-}
-
-/// The kernel's words for [`SeamCut::Void`] (`session::take_failure_detail`): a defect of the
-/// boolean's classification stage, `solid_result_holds`.
-const SEAM_VOID: &str =
-    "boolean::api_brep::boolean: stage_failed: classifying the operands into the \
-                         result failed: the result of two solids keeps faces that bound no \
-                         material: every region of it is void, so its volume is 0 though faces \
-                         are left";
-
-/// The open fault's distances (spareware-co-op/spareware#1478), from the sweep of decision
-/// 32.111: both distances of every edge between what the cut gives (the last that gives one
-/// thing and the first that gives the next, 1e-7 apart), and the middle of every run longer than
-/// two, from the last valid cut before the range (2e-5) to the first after it (2.83e-5).
-const SEAM_WINDOW: [(f64, SeamCut); 31] = [
-    (2e-5, SeamCut::Valid),
-    (2.01e-5, SeamCut::Void),
-    (2.03e-5, SeamCut::Void),
-    (2.05e-5, SeamCut::Void),
-    (2.06e-5, SeamCut::Valid),
-    (2.07e-5, SeamCut::Void),
-    (2.08e-5, SeamCut::Void),
-    (2.09e-5, SeamCut::Void),
-    (2.1e-5, SeamCut::Valid),
-    (2.11e-5, SeamCut::Void),
-    (2.16e-5, SeamCut::Void),
-    (2.21e-5, SeamCut::Void),
-    (2.22e-5, SeamCut::Valid),
-    (2.23e-5, SeamCut::Void),
-    (2.24e-5, SeamCut::Valid),
-    (2.25e-5, SeamCut::Void),
-    (2.29e-5, SeamCut::Void),
-    (2.33e-5, SeamCut::Void),
-    (2.34e-5, SeamCut::Valid),
-    (2.35e-5, SeamCut::Void),
-    (2.52e-5, SeamCut::Void),
-    (2.7e-5, SeamCut::Void),
-    (2.71e-5, SeamCut::EmptyRefuted),
-    (2.73e-5, SeamCut::EmptyRefuted),
-    (2.76e-5, SeamCut::EmptyRefuted),
-    (2.77e-5, SeamCut::Void),
-    (2.78e-5, SeamCut::Void),
-    (2.79e-5, SeamCut::EmptyRefuted),
-    (2.8e-5, SeamCut::EmptyRefuted),
-    (2.82e-5, SeamCut::EmptyRefuted),
-    (2.83e-5, SeamCut::Valid),
-];
-
-/// Open fault (fork): the cut of `a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid`
-/// should be one valid solid at every distance, as on either side of the range. At each distance
-/// of [`SEAM_WINDOW`] it gives exactly what the list names, for the circle swept against its
-/// normal (turned a half-turn) and for the same circle with its normal reversed and swept along
-/// it (turned by nothing); where both build, their volumes are the same bit for bit. A distance
-/// that starts to give anything else fails this test: the fault moved, and this list, the named
-/// fault SC-9 of geom-solidcore that repeats it and spareware-co-op/spareware#1478 are updated with
-/// its cause.
-#[test]
-fn the_seam_cuts_window_is_refused_exactly_where_named() {
+/// Fork (spareware-co-op/solidcore): the cut of
+/// `a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid` `i` 1e-7 off for every
+/// `i` from 199 to 284 that leaves `part` over 4: the range the boolean refused (2.01e-5 to
+/// 2.82e-5, spareware-co-op/spareware#1478) and two distances on either side. Each is one valid
+/// solid for the circle swept against its normal (turned a half-turn) and for the same circle
+/// with its normal reversed and swept along it (turned by nothing), of the same volume bit for
+/// bit, and with as many faces, edges and vertices as the cut 3e-5 off, outside the range.
+fn seam_cut_window_holds(part: u32) {
     all_fixes();
     let exact = volume(&seam_cut(0.0, false).unwrap().unwrap());
+    let outside = seam_cut(3e-5, false).unwrap().unwrap().counts().unwrap();
     let mut wrong = Vec::new();
-    for (d, named) in SEAM_WINDOW {
+    for i in (199..=284_u32).filter(|i| i % 4 == part) {
+        let d = f64::from(i) * 1e-7;
         let mut volumes = Vec::new();
         for reversed in [false, true] {
-            match seam_cut_gives(d, exact, reversed) {
-                Ok((gives, volume)) if gives == named => volumes.extend(volume),
-                Ok((gives, _)) => {
-                    wrong.push(format!(
-                        "reversed {reversed} d {d}: {gives:?}, named {named:?}"
-                    ));
+            let _ = session::take_failure_detail();
+            match seam_cut(d, reversed) {
+                Ok(Some(r)) => {
+                    if let Err(e) = seam_body_holds(d, exact, &r) {
+                        wrong.push(format!("reversed {reversed} {e}"));
+                        continue;
+                    }
+                    let counts = r.counts().unwrap();
+                    if counts != outside {
+                        wrong.push(format!(
+                            "reversed {reversed} d {d}: faces, edges and vertices {counts:?}, \
+                             3e-5 off {outside:?}"
+                        ));
+                    }
+                    volumes.push(volume(&r).to_bits());
                 }
-                Err(e) => wrong.push(format!("reversed {reversed} {e}")),
+                Ok(None) => wrong.push(format!("reversed {reversed} d {d}: no body")),
+                Err(e) => wrong.push(format!(
+                    "reversed {reversed} d {d}: {e:?} ({:?})",
+                    session::take_failure_detail()
+                )),
             }
         }
         if volumes.len() == 2 && volumes[0] != volumes[1] {
@@ -2088,6 +2043,30 @@ fn the_seam_cuts_window_is_refused_exactly_where_named() {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Fork (spareware-co-op/solidcore): [`seam_cut_window_holds`], part 0 of 4.
+#[test]
+fn the_seam_cut_is_one_valid_solid_across_the_window_0() {
+    seam_cut_window_holds(0);
+}
+
+/// Fork (spareware-co-op/solidcore): [`seam_cut_window_holds`], part 1 of 4.
+#[test]
+fn the_seam_cut_is_one_valid_solid_across_the_window_1() {
+    seam_cut_window_holds(1);
+}
+
+/// Fork (spareware-co-op/solidcore): [`seam_cut_window_holds`], part 2 of 4.
+#[test]
+fn the_seam_cut_is_one_valid_solid_across_the_window_2() {
+    seam_cut_window_holds(2);
+}
+
+/// Fork (spareware-co-op/solidcore): [`seam_cut_window_holds`], part 3 of 4.
+#[test]
+fn the_seam_cut_is_one_valid_solid_across_the_window_3() {
+    seam_cut_window_holds(3);
 }
 
 /// The radius of the circle of [`seam_cut`].
@@ -2147,31 +2126,6 @@ fn seam_cut(d: f64, reversed: bool) -> solidcore_ops::Result<Option<Body>> {
     )
     .unwrap();
     boolean(bar, tool, BooleanOp::Subtract)
-}
-
-/// What [`seam_cut`] `d` off gives, and the volume of a valid cut; anything [`SeamCut`] does not
-/// name in words.
-fn seam_cut_gives(d: f64, exact: f64, reversed: bool) -> Result<(SeamCut, Option<u64>), String> {
-    let _ = session::take_failure_detail();
-    match seam_cut(d, reversed) {
-        Ok(Some(r)) => {
-            seam_body_holds(d, exact, &r)?;
-            Ok((SeamCut::Valid, Some(volume(&r).to_bits())))
-        }
-        Err(Error::Status(1001))
-            if session::take_failure_detail().as_deref() == Some(SEAM_VOID) =>
-        {
-            Ok((SeamCut::Void, None))
-        }
-        // the bar's far corner on the step's top edge
-        Err(Error::EmptyRefuted {
-            at: [100.0, 12.527075811882755, 19.566787029154483],
-        }) => Ok((SeamCut::EmptyRefuted, None)),
-        other => Err(format!(
-            "d {d}: {other:?} ({:?})",
-            session::take_failure_detail()
-        )),
-    }
 }
 
 /// Whether the [`seam_cut`] `d` off is one valid solid whose volume is within what the wall's
