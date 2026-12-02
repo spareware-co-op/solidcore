@@ -945,6 +945,10 @@ impl<O: ClassObject> CurveClassification<O> {
                 ignored(lift.evaluate_point(k, found.parameter))?.unwrap_or(Point3::UNDEF);
             distance_3d = point.distance(on_surface);
         }
+        if crate::topology::proto_topology::p2::seam_on() && crate::topology::proto_topology::p2::seam_near(vertex.point) {
+            let iv = self.interval();
+            eprintln!("PROBE p9v vertex {} pt {:?} tol {tolerance:e} success {} found {:e} d3 {distance_3d:e} check {do_check_3d} singular {singular} accept {} curve {:?} -> {:?}", crate::topology::proto_topology::p2::seam_ent(geometry, Some(vertex.vertex)), vertex.point, found.success, found.distance, found.success && (!do_check_3d || distance_3d < tolerance), source.evaluate_point(k, iv.min()).ok(), source.evaluate_point(k, iv.max()).ok());
+        }
         if found.success && (!do_check_3d || distance_3d < tolerance) {
             let mut pc = PointClassification::new(source_zone);
             pc.set_class_object(PointClassType::Vertex, Some(vertex.vertex));

@@ -981,6 +981,11 @@ impl<O: ClassObject> CurveClassification<O> {
             )?;
             let ordinary_contact =
                 !has_big_gaps && !self.doing_fillets() && !pole && wrapped.is_none();
+            if crate::topology::proto_topology::p2::seam_on() && crate::topology::proto_topology::p2::seam_near(point) {
+                let c = match &wrapped { Some(c) => c, None => self.curve_geometry(geometry)? };
+                let iv = self.interval();
+                eprintln!("PROBE ivin vertex {} pt {point:?} tol {tolerance:e} summed {summed:e} src {source_zone:e} vz {vertex_zone:e} pole {pole} face {} curve {:?} -> {:?} ivl {iv:?} dim {}", crate::topology::proto_topology::p2::seam_ent(geometry, Some(vertex)), crate::topology::proto_topology::p2::seam_ent(geometry, self.face()), c.evaluate_point(k, iv.min()).ok(), c.evaluate_point(k, iv.max()).ok(), c.dim());
+            }
             // (not upstream, with `Kernel::memoize_curve_caches`) a vertex farther from the
             // curve's reach than the drop's tolerance has no solution: it is passed over
             // after everything above, which may fail, and before anything that may edit
@@ -1079,6 +1084,11 @@ impl<O: ClassObject> CurveClassification<O> {
                 )?;
             }
             // end GWC:CHANGED_SSS
+            if crate::topology::proto_topology::p2::seam_on() && crate::topology::proto_topology::p2::seam_near(point) {
+                for s in solutions.as_slice() {
+                    eprintln!("PROBE ivin   solution value {:e} param {:?}", s.start.solution_value, s.start.param(0).ok());
+                }
+            }
             for solution in solutions.as_slice() {
                 // Match IsWithinXSectTol3dOfFaces' strict incidence bound, including
                 // when the legacy large-gap projection would admit this contact.
@@ -1151,6 +1161,9 @@ impl<O: ClassObject> CurveClassification<O> {
                 let mut pc = PointClassification::new(source_zone);
                 pc.set_class_object(PointClassType::Vertex, Some(vertex));
                 pc.set_gap_3d(solution.start.solution_value);
+                if crate::topology::proto_topology::p2::seam_on() && crate::topology::proto_topology::p2::seam_near(point) {
+                    eprintln!("PROBE ivin   ACCEPTED value {:e} tol {tolerance:e}", solution.start.solution_value);
+                }
                 pc.set_src_zone_tol_3d(source_zone);
                 pc.set_pre_snap_param(solution.start.param(0)?);
                 self.insert_point_class(
