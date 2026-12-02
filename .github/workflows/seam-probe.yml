@@ -19,11 +19,9 @@ jobs:
       - run: cargo test -p solidcore-ops --test boolean --no-run
       - run: |
           set -u
-          BIN=$(ls -t target/debug/deps/boolean-* | grep -v '\.d$' | head -1)
-          cd crates/solidcore-ops
-          for d in $(cat ../../probe-distances.txt); do
-            SEAM_PROBE=1 SEAM_D=$d timeout 900 ../../$BIN --exact zz_seam_probe --nocapture --test-threads 1 > ../../probe-$d.txt 2>&1 || true
-            grep "PROBE RESULT" ../../probe-$d.txt || tail -3 ../../probe-$d.txt
+          for d in $(cat probe-distances.txt); do
+            SEAM_PROBE=1 SEAM_D=$d timeout 900 cargo test -q -p solidcore-ops --test boolean -- --exact zz_seam_probe --nocapture --test-threads 1 > probe-$d.txt 2>&1 || true
+            grep "PROBE RESULT" probe-$d.txt || tail -3 probe-$d.txt
           done
       - uses: actions/upload-artifact@v4
         with:
