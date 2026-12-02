@@ -151,3 +151,29 @@ fn gen1108s_pyramid_base_lies_at_its_corners_height() {
     assert_eq!(original, -23.50604723351933);
     assert_eq!(original.to_bits(), c.z.to_bits() - 1);
 }
+
+#[test]
+fn a_loop_whose_segments_do_not_meet_keeps_the_original_sum() {
+    // a unit square at z = 0.1 whose last side ends 1e-9 short of the first side's start: the
+    // loop closes within the tolerance, but its segments do not meet exactly, so its Newell sum
+    // is taken about the origin as the original takes it, and its x term, the sum of
+    // (y1 - y2) (z1 + z2), is the gap times 0.2, not zero (about a point at z = 0.1 every such
+    // term would be zero and the plane level)
+    let k = Kernel::default();
+    let p = |x: f64, y: f64| Vec3::new(x, y, 0.1);
+    let seg = |a: Vec3, b: Vec3| Curve::from(Line::create_line_segment(3, a, b, None).unwrap());
+    let curves = [
+        seg(p(0.0, 0.0), p(1.0, 0.0)),
+        seg(p(1.0, 0.0), p(1.0, 1.0)),
+        seg(p(1.0, 1.0), p(0.0, 1.0)),
+        seg(p(0.0, 1.0), p(0.0, 1e-9)),
+    ];
+    let fit = order_curves_into_loops(&k, &curves, 1e-5).unwrap();
+    assert_eq!(fit.loop_counts, [4]);
+    assert!(
+        fit.plane_normal.x != 0.0 && fit.plane_normal.y == 0.0,
+        "{:?}",
+        fit.plane_normal
+    );
+    assert_eq!(fit.plane_point.z, 0.1);
+}
