@@ -682,6 +682,26 @@ impl<O: ClassObject> CurveClassification<O> {
                 }
             }
         }
+        if crate::topology::proto_topology::p2::seam_on() {
+            let mut near = false;
+            let mut lines = Vec::new();
+            for s in &solutions {
+                let a = s.start.param(0).ok();
+                let b = s.end.param(0).ok();
+                let pa = a.and_then(|t| working.evaluate_point(k, t).ok());
+                let pb = b.and_then(|t| working.evaluate_point(k, t).ok());
+                if pa.is_some_and(crate::topology::proto_topology::p2::seam_near) || pb.is_some_and(crate::topology::proto_topology::p2::seam_near) {
+                    near = true;
+                }
+                lines.push(format!("{:?} t {a:?}..{b:?} e {:?}..{:?} p {pa:?}..{pb:?} val {:e}", s.solution_type, s.start.param(1).ok(), s.end.param(1).ok(), s.start.solution_value));
+            }
+            if near {
+                eprintln!("PROBE es edge {} seam {:?} tol {tolerance:e} narrowed {narrowed} face {} ivl {:?} ends {:?} -> {:?}", crate::topology::proto_topology::p2::seam_ent(geometry, Some(edge.edge)), edge.seam, crate::topology::proto_topology::p2::seam_ent(geometry, self.face()), self.interval(), working.evaluate_point(k, self.interval().min()).ok(), working.evaluate_point(k, self.interval().max()).ok());
+                for l in lines {
+                    eprintln!("PROBE es   {l}");
+                }
+            }
+        }
         Ok((solutions, tolerance))
     }
 

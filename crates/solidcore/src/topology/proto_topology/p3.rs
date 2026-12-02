@@ -673,6 +673,16 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let cc_curve = classification1.curve();
         let this_ivl = ci1.interval;
         let tol = ti_approx_tol_3d;
+        if crate::topology::proto_topology::p2::seam_on() {
+            if let Ok(c) = curve_of(&*geometry, cc_curve) {
+                let pa = c.evaluate_point(k, this_ivl.min()).ok();
+                let pb = c.evaluate_point(k, this_ivl.max()).ok();
+                if pa.is_some_and(crate::topology::proto_topology::p2::seam_near) || pb.is_some_and(crate::topology::proto_topology::p2::seam_near) {
+                    let f = |pc: &crate::intersect::point_class::PointClassification<O>| format!("{:?} {} t {:e}", pc.point_class(), crate::topology::proto_topology::p2::seam_ent(&*geometry, pc.object()), pc.t_param());
+                    eprintln!("PROBE fcpe ivl {this_ivl:?} p {pa:?}..{pb:?} ci1 [{} | {} | {}] ci2 [{} | {} | {}] ci2ivl {:?}", f(&ci1.start), f(&ci1.mid), f(&ci1.end), f(&ci2.start), f(&ci2.mid), f(&ci2.end), ci2.interval);
+                }
+            }
+        }
 
         // DD3: Check for overlapping PEs (the status is ignored upstream; passed on as the
         // fork does, bcc6f01).
