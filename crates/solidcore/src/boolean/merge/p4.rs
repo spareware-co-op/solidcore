@@ -1284,6 +1284,9 @@ fn classify_edge_faces(
             ))?
         };
         let Some(sector) = sector else {
+            if std::env::var_os("SEAM_PROBE").is_some() {
+                eprintln!("PROBE classify edge {edge_id:?}/{other_edge:?} rev {reverse} face {source_face:?} NO SECTOR");
+            }
             continue;
         };
         if let Some(found) = sector.coincident_faceuse {
@@ -1358,6 +1361,9 @@ fn classify_edge_faces(
             ) && surfaces_of_other_kinds(primary, pf, other, of)?
                 && within_partner(kernels, primary, pf, other, of, reverse)?;
             let keep = coincident_keep(operation, same_side, non_solid, None);
+            if std::env::var_os("SEAM_PROBE").is_some() {
+                eprintln!("PROBE classify edge {edge_id:?}/{other_edge:?} rev {reverse} coincident pf {pf:?} of {of:?} same_side {same_side} non_solid {non_solid} keep {keep:?} zero {} tangent {tangent_patch}", sector.zero_sector);
+            }
             if if reverse {
                 state
                     .primary_marks
@@ -1476,6 +1482,9 @@ fn classify_edge_faces(
             } else {
                 None
             };
+            if std::env::var_os("SEAM_PROBE").is_some() {
+                eprintln!("PROBE classify edge {edge_id:?}/{other_edge:?} rev {reverse} face {source_face:?} radial eu {found:?} region {r:?} void {} keep {:?} collected {collected:?}", void(opposite, r)?, region_keep(operation, reverse, void(opposite, r)? != 0, slice_same));
+            }
             if let Some(keep) = region_keep(operation, reverse, void(opposite, r)? != 0, slice_same)
             {
                 match (reverse, keep) {
@@ -2822,6 +2831,7 @@ fn editing_stages(
     // the end, where the merge would otherwise accept its result: the named refusals that come
     // later in the merge (WR-619's leak) and ops' refutation of an empty result keep priority.
     // Passes that never settled leave the common edges unsure, and give no evidence.
+    seam_probe("edges", primary, other, state, Some(&*faces));
     let open_loop = if state.intersection_loop_closed || !settled {
         None
     } else {
@@ -2829,6 +2839,7 @@ fn editing_stages(
     };
     resolve_tangent_patches(kernels, state, faces, marks);
     classify_remaining(kernels, primary, other, state, operation, marks, faces)?;
+    seam_probe("remaining", primary, other, state, Some(&*faces));
     if operation != BooleanOperation::ExtractSeparate {
         repair_lists(primary, other, operation, faces)?;
     }
@@ -2921,6 +2932,7 @@ fn editing_stages(
     }
     put_outer_shells_first(kernels, primary, operation)?;
     intersector.propagate_regions(kernels, primary, other, attributes, operation)?;
+    seam_probe("final", primary, other, state, None);
     if options.boolean_post_process
         && matches!(
             operation,
@@ -3789,5 +3801,34 @@ mod tests {
             .filter(|x| !large_del.contains(x))
             .collect();
         assert_eq!(large_case, expected_large);
+    }
+}
+
+// SEAM PROBE (scratch, never committed)
+fn seam_probe(tag: &str, primary: &Brep, other: &Brep, state: &ManifoldState, faces: Option<&Faces>) {
+    if std::env::var_os("SEAM_PROBE").is_none() {
+        return;
+    }
+    let r = (|| -> Result<()> {
+        for (name, b) in [("P", primary), ("O", other)] {
+            for v in bp::vertices(b, None)? {
+                eprintln!("PROBE {tag} {name} V {v:?} {:?} tol {:e}", vertex::point(b, v)?, vertex::tolerance(b, v)?);
+            }
+            for e in bp::edges(b, None)? {
+                eprintln!("PROBE {tag} {name} E {e:?} {:?} tol {:e} faces {:?}", vertex::edge_vertex_pair(b, e)?, edge::tolerance(b, e)?, edge::faces(b, e, None)?);
+            }
+            for r in bp::regions(b, None)? {
+                eprintln!("PROBE {tag} {name} R {r:?} void {}", void(b, r)?);
+            }
+        }
+        eprintln!("PROBE {tag} common edges {:?} / {:?}", state.edges, state.other_edges);
+        eprintln!("PROBE {tag} common vertices {:?} / {:?} closed {}", state.vertices, state.other_vertices, state.intersection_loop_closed);
+        if let Some(f) = faces {
+            eprintln!("PROBE {tag} keep {:?} delete {:?} other_keep {:?} other_delete {:?}", f.keep, f.delete, f.other_keep, f.other_delete);
+        }
+        Ok(())
+    })();
+    if let Err(e) = r {
+        eprintln!("PROBE {tag} error {e:?}");
     }
 }

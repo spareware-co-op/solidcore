@@ -6937,3 +6937,24 @@ fn a_cylinder_just_inside_a_ball_at_its_seam_is_cut_from_it() {
         assert_eq!(d.check(CheckLevel::All).unwrap().failures, 0, "{c}");
     }
 }
+
+// SEAM PROBE (scratch, never committed)
+#[test]
+fn zz_seam_probe() {
+    let Some(ds) = std::env::var_os("SEAM_D") else {
+        return;
+    };
+    all_fixes();
+    let d: f64 = ds.to_str().unwrap().parse().unwrap();
+    let rev = std::env::var_os("SEAM_REV").is_some();
+    let _ = session::take_failure_detail();
+    match seam_cut(d, rev) {
+        Ok(Some(b)) => eprintln!(
+            "PROBE RESULT d {d:e} valid {} solids {}",
+            b.check(CheckLevel::All).unwrap().is_valid(),
+            b.solid_count().unwrap()
+        ),
+        Ok(None) => eprintln!("PROBE RESULT d {d:e} empty"),
+        Err(e) => eprintln!("PROBE RESULT d {d:e} err {e:?} {:?}", session::take_failure_detail()),
+    }
+}

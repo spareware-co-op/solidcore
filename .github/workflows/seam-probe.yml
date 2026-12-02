@@ -1,0 +1,31 @@
+# Scratch probe of the seam cut (spareware-co-op/spareware#1478); never merged, the branch is deleted after.
+name: seam probe
+on:
+  push:
+    branches: ['probe/seam-cut*']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      RUST_MIN_STACK: 8388608
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: cargo test -p solidcore-ops --test boolean --no-run
+      - run: |
+          set -u
+          BIN=$(ls -t target/debug/deps/boolean-* | grep -v '\.d$' | head -1)
+          cd crates/solidcore-ops
+          for d in $(cat ../../probe-distances.txt); do
+            SEAM_PROBE=1 SEAM_D=$d timeout 900 ../../$BIN --exact zz_seam_probe --nocapture --test-threads 1 > ../../probe-$d.txt 2>&1 || true
+            grep "PROBE RESULT" ../../probe-$d.txt || tail -3 ../../probe-$d.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: probe-*.txt
