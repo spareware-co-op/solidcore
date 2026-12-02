@@ -9,6 +9,7 @@ doc-valid-idents = ["SMLib", "NLib", "NVIDIA", "SolidCraft", "OpenUSD", "..", ]
 # Transcendental functions call the platform's C libm, whose last bits differ between Apple's
 # libm, glibc, the MSVC CRT and wasm32. Every crate calls solidcore::math::det instead, so one
 # pinned libm there can give every platform the same bits (#13866). Only det.rs calls them.
+# Fork (spareware-co-op/solidcore): det.rs calls the pinned libm crate, so every platform does.
 disallowed-methods = [
     { path = "f64::sin", reason = "the platform's libm: call solidcore::math::det::sin (crates/solidcore/src/math/det.rs)" },
     { path = "f64::cos", reason = "the platform's libm: call solidcore::math::det::cos (crates/solidcore/src/math/det.rs)" },
