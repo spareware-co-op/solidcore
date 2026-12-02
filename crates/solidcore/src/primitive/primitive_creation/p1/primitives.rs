@@ -1296,7 +1296,8 @@ fn arc_sweep_cylinder(
         frame.z_axis(),
     );
     if against {
-        // Not upstream: the half-turn exactly (upstream's turn by `180 * PI / 180`
+        // Fork (spareware-co-op/solidcore):
+        // the half-turn exactly (upstream's turn by `180 * PI / 180`
         // rounds the Y and Z axes and the origin).
         frame.half_turn_about_x();
     }
@@ -1544,7 +1545,8 @@ impl PrimitiveCreation {
                     {
                         square_to_sweep(&mut frame, curve, radius, sweep_dir, arc_zero(k, curve)?)?;
                         if sweep_dir.dot(frame.z_axis()) < 0.0 {
-                            // Not upstream: the half-turn exactly (upstream's turn by
+                            // Fork (spareware-co-op/solidcore):
+                            // the half-turn exactly (upstream's turn by
                             // `180 * PI / 180` rounds the Y and Z axes and the origin).
                             frame.half_turn_about_x();
                         }

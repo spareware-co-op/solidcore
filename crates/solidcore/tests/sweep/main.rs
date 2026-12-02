@@ -19,6 +19,7 @@ mod curve_cache_memo;
 mod curve_sweep_from_faces_box;
 #[path = "../derive_revolved_supports.rs"]
 mod derive_revolved_supports;
+// Fork (spareware-co-op/solidcore): the exact half-turn's tests
 #[path = "../exact_half_turn_sweep.rs"]
 mod exact_half_turn_sweep;
 #[path = "../fork_3ae7bfa_drafted_cone_wall.rs"]

@@ -25,6 +25,7 @@ mod cut_stitch_under_kernel_callbacks;
 mod delete_inner_loop;
 #[path = "../edge_properties_hold_their_accuracy.rs"]
 mod edge_properties_hold_their_accuracy;
+// Fork (spareware-co-op/solidcore): the exact cap plane's tests
 #[path = "../exact_cap_plane.rs"]
 mod exact_cap_plane;
 #[path = "../face37_winding_hulls.rs"]
