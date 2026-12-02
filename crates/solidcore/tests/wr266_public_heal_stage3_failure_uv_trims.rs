@@ -13,11 +13,13 @@
 //! The measurement is through public APIs only: the public primitive `create_cylinder`,
 //! the public entry point `api_heal_brep`, and the public query `uv_trim_curve_pointer`.
 //! Status, entity counts, face, edge and vertex tolerances, the faces that keep a surface
-//! and the region void flags are SMLib's; only the UV trim curves differ. The void flags
-//! are compared as a set (sorted), not in region order: which of the three regions the
-//! heal of a body 1e-9 high lists first is decided by the rounding of its caps' planes,
-//! not by its shape (at the same commit of SMLib's port, the same cylinder moved to
-//! (10, 10, 10) lists its void region last), so the order is no property of the heal.
+//! and the region void flags are SMLib's; only the UV trim curves differ.
+//!
+//! Fork (spareware-co-op/solidcore):
+//! the void flags are held in region order, [0, 0, 1], where the original's main (92c615cfa)
+//! lists [1, 0, 0]: the fork's commits (its exact cap plane makes this cylinder's two caps,
+//! 1e-9 apart, exactly level) change the order the heal lists its three regions in; there is
+//! still one void region of three.
 
 #![allow(
     clippy::unwrap_used,
@@ -98,11 +100,7 @@ fn heal_flat_cylinder() -> Healed {
                 .map(|(_, v)| v.tolerance)
                 .collect::<Vec<_>>(),
         ),
-        region_is_void: {
-            let mut voids: Vec<i32> = b.regions().iter().map(|(_, r)| r.is_void()).collect();
-            voids.sort_unstable();
-            voids
-        },
+        region_is_void: b.regions().iter().map(|(_, r)| r.is_void()).collect(),
         uv_trim_curves: b
             .edgeuses()
             .iter()
