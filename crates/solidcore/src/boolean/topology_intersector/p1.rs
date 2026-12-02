@@ -2600,6 +2600,9 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             {
                 k.check_cancelled("boolean::topology_intersector::p1::imprint_intersections")?;
                 let (result, edited) = mgr.imprint_edge_definition_reporting_edits(k, brep, ed);
+                if crate::topology::proto_topology::p2::seam_on() {
+                    eprintln!("PROBE ied-result {ed:?} pe {pe:?} {:?} edited {edited}", result.as_ref().map_err(|e| format!("{e:?}")));
+                }
                 if record(result, ret)? {
                     jj += 1;
                 } else {

@@ -1506,6 +1506,16 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         let end_pv = self.pv_live(end_pv)?;
 
         let null = || SolidError::topology(OP_IMPRINT_ED, TopologyFailure::NoFinalVertexAtEnd);
+        if seam_on() {
+            let d = self.ed_ref(ed)?;
+            let ends = [(start_pv, 1, true), (end_pv, 1, false), (start_pv, 2, true), (end_pv, 2, false)].map(|(pv, w, s)| self.proto_vertex_final_vertex(k, &*brep, pv, w, ed, s).map(|v| seam_ent(&*brep, v)).map_err(|e| format!("{e:?}")));
+            eprintln!("PROBE ied-start {ed:?} pv {start_pv:?}->{end_pv:?} src1 {} src2 {} ends {ends:?} endpos {:?} {:?}", seam_ent(&*brep, d.src_topo(1)), seam_ent(&*brep, d.src_topo(2)), d.end_position(k, &*brep, true).ok(), d.end_position(k, &*brep, false).ok());
+            for pv in [start_pv, end_pv] {
+                if let Some(p) = self.proto_vertex(pv) {
+                    for &vd in p.vertex_definitions() { eprintln!("PROBE ied-start   {}", self.seam_vd(k, &*brep, vd)); }
+                }
+            }
+        }
         let start_vtx1 = self
             .proto_vertex_final_vertex(k, brep, start_pv, 1, ed, true)?
             .ok_or_else(null)?;
