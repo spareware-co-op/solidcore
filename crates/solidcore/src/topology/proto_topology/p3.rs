@@ -1991,6 +1991,12 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
 
                 let edges1 = brep.vertex_common_edges(b1v1, b1v2)?;
                 let edges2 = brep.vertex_common_edges(b2v1, b2v2)?;
+                if crate::topology::proto_topology::p2::seam_on() {
+                    let pt = |v: O| crate::intersect::point_class::ClassGeometry::classification_vertex_point(&*brep, v);
+                    if [b1v1, b1v2, b2v1, b2v2].into_iter().any(|v| pt(v).is_some_and(crate::topology::proto_topology::p2::seam_near)) {
+                        eprintln!("PROBE glue pv {pv:?} {vd1:?} {vd2:?} b1 {} {:?} + {} {:?} dist {dist1:e} xs {xs1:e} edges {} | b2 {} {:?} + {} {:?} dist {dist2:e} xs {xs2:e} edges {}", crate::topology::proto_topology::p2::seam_ent(&*brep, Some(b1v1)), pt(b1v1), crate::topology::proto_topology::p2::seam_ent(&*brep, Some(b1v2)), pt(b1v2), edges1.len(), crate::topology::proto_topology::p2::seam_ent(&*brep, Some(b2v1)), pt(b2v1), crate::topology::proto_topology::p2::seam_ent(&*brep, Some(b2v2)), pt(b2v2), edges2.len());
+                    }
+                }
 
                 // Brep 1 then Brep 2.
                 for which in [1, 2] {

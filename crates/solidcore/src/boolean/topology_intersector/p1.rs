@@ -2588,6 +2588,7 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             }
         }
 
+        mgr.seam_dump("imprinted-vds", k, &*brep);
         let pes = mgr.proto_edges().to_vec();
         for pe in pes {
             let mut jj = 0usize;
@@ -2728,6 +2729,7 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
             }
         }
 
+        mgr.seam_dump("glued", k, &*brep);
         // Not upstream: each vertex a vertex definition made stands for every point its
         // proto vertex took for one (docs/booleans.md, "What a vertex stands for"), so it
         // covers the gaps the construction left between it and the curve ends and planes

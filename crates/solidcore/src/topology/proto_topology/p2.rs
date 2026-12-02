@@ -1520,6 +1520,11 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             .ok_or_else(null)?;
         let brep1 = self.which_brep(1);
         let brep2 = self.which_brep(2);
+        if seam_on() {
+            let pt = |v: O| crate::intersect::point_class::ClassGeometry::classification_vertex_point(&*brep, v);
+            let d = self.ed_ref(ed)?;
+            eprintln!("PROBE ied {ed:?} pe {:?} pv {start_pv:?}->{end_pv:?} types {:?} {:?} src1 {} src2 {} b1 {} {:?} -> {} {:?} b2 {} {:?} -> {} {:?} ivl {:?} tol {:e}", d.proto_edge(), d.src_topo_type(1), d.src_topo_type(2), seam_ent(&*brep, d.src_topo(1)), seam_ent(&*brep, d.src_topo(2)), seam_ent(&*brep, Some(start_vtx1)), pt(start_vtx1), seam_ent(&*brep, Some(end_vtx1)), pt(end_vtx1), seam_ent(&*brep, Some(start_vtx2)), pt(start_vtx2), seam_ent(&*brep, Some(end_vtx2)), pt(end_vtx2), d.xsect_interval(), d.raw_tolerance());
+        }
 
         // Not upstream (WR-619, #1794; own design): a definition that would be a closed
         // edge on one vertex in each B-rep along a speck within that vertex's tolerance and its
@@ -1756,6 +1761,9 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                     return Err(e);
                 }
             };
+            if seam_on() {
+                eprintln!("PROBE ied {ed:?} brep2 face {} new_e {} new_f {}", seam_ent(&*brep, Some(old_f2)), seam_ent(&*brep, new_e2), seam_ent(&*brep, new_f2));
+            }
             self.ed_mut(ed)?.set_final_edge(2, new_e2);
             if type1 == PointClassType::Edge {
                 if let Some(target) = new_e2 {
@@ -1773,6 +1781,10 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             self.ed_mut(ed)?.set_final_edge(2, e);
         }
 
+        if seam_on() {
+            let d = self.ed_ref(ed)?;
+            eprintln!("PROBE ied {ed:?} brep1 face {} new_e {} new_f {} final {} / {}", seam_ent(&*brep, old_f1), seam_ent(&*brep, new_e1), seam_ent(&*brep, new_f1), seam_ent(&*brep, d.final_edge(1)), seam_ent(&*brep, d.final_edge(2)));
+        }
         // Deferred:
         if let (Some(new_f1), Some(old_f1)) = (new_f1, old_f1) {
             let other_edge = as_kind(self.ed_ref(ed)?.src_topo(2), ClassObjectKind::Edge);
@@ -1824,6 +1836,15 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         pv: ProtoVertexId,
     ) -> Result<()> {
         let pv = self.pv_live(Some(pv))?;
+        if seam_on() {
+            if let Some(p) = self.proto_vertex(pv) {
+                let vds = p.vertex_definitions().to_vec();
+                if seam_near(p.position()) || vds.iter().any(|&vd| self.vd_ref(vd).is_ok_and(|d| seam_near(d.position()))) {
+                    eprintln!("PROBE resolve pv {pv:?} pos {:?} tol {:e} pes {:?}", p.position(), p.tolerance(k), p.proto_edges());
+                    for vd in vds { eprintln!("PROBE resolve   {}", self.seam_vd(k, brep, vd)); }
+                }
+            }
+        }
         let mut vds: Vec<Option<VertexDefId>> = self
             .proto_vertex(pv)
             .map(|v| v.vertex_definitions().iter().copied().map(Some).collect())
@@ -1896,6 +1917,15 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                         }
                         Ok(which)
                     });
+                if seam_on() {
+                    if let (Ok(a), Ok(b)) = (self.vd_ref(vd1), self.vd_ref(vd2)) {
+                        if seam_near(a.position()) || seam_near(b.position()) {
+                            eprintln!("PROBE combine {vd1:?} {vd2:?} dist {:e} tolsum {:e} factor {:?} -> {:?}", a.position().distance(b.position()), a.tolerance(k) + b.tolerance(k), self.vertex_combine_factor(brep, vd1, vd2).ok(), combined.as_ref().map_err(|e| format!("{e:?}")));
+                            eprintln!("PROBE combine   a {}", self.seam_vd(k, brep, vd1));
+                            eprintln!("PROBE combine   b {}", self.seam_vd(k, brep, vd2));
+                        }
+                    }
+                }
                 let delete_which = match combined {
                     Ok(w) => w,
                     Err(e) => {
@@ -6987,6 +7017,74 @@ mod tests {
         for i in 0..=64 {
             let pt = curve.evaluate_point(&k, f64::from(i) / 64.0).unwrap();
             assert!(pt.distance(vertex) <= gap);
+        }
+    }
+}
+
+// SEAM PROBE (scratch, never committed)
+pub(crate) fn seam_on() -> bool {
+    std::env::var_os("SEAM_PROBE").is_some()
+}
+
+pub(crate) fn seam_near(p: Point3) -> bool {
+    p.x > 25.0 && p.x < 25.3 && p.y > 12.4 && p.y < 12.7 && p.z > 19.4 && p.z < 19.7
+}
+
+pub(crate) fn seam_ent<O: ClassObject>(
+    brep: &impl crate::intersect::point_class::ClassGeometry<O>,
+    o: Option<O>,
+) -> String {
+    match o {
+        None => "-".into(),
+        Some(o) => match crate::intersect::point_class::ClassGeometry::topology_entity(brep, o) {
+            Some((b, e)) => format!("{e:?}@{:p}", b),
+            None => format!("{:?}?", o.class_kind()),
+        },
+    }
+}
+
+impl<O: ClassObject> ProtoTopologyManager<O> {
+    pub(crate) fn seam_vd(&self, k: &Kernel, brep: &impl ProtoBrep<O>, vd: VertexDefId) -> String {
+        let Ok(d) = self.vd_ref(vd) else {
+            return format!("{vd:?} gone");
+        };
+        format!(
+            "{vd:?} pos {:?} tol {:e} gap {:e} pv {:?} src1 {:?} {} src2 {:?} {} final {} / {}",
+            d.position(),
+            d.tolerance(k),
+            d.gap(),
+            d.proto_vertex(),
+            d.src_topo_type(1),
+            seam_ent(brep, d.src_topo(1)),
+            d.src_topo_type(2),
+            seam_ent(brep, d.src_topo(2)),
+            seam_ent(brep, d.final_vertex(1)),
+            seam_ent(brep, d.final_vertex(2)),
+        )
+    }
+
+    pub(crate) fn seam_dump(&self, tag: &str, k: &Kernel, brep: &impl ProtoBrep<O>) {
+        if !seam_on() {
+            return;
+        }
+        for pv in self.proto_vertices().to_vec() {
+            let Some(p) = self.proto_vertex(pv) else {
+                continue;
+            };
+            let vds = p.vertex_definitions().to_vec();
+            let near = seam_near(p.position())
+                || vds.iter().any(|&vd| self.vd_ref(vd).is_ok_and(|d| seam_near(d.position())));
+            if near {
+                eprintln!("PROBE {tag} pv {pv:?} pos {:?} tol {:e} pes {:?}", p.position(), p.tolerance(k), p.proto_edges());
+                for vd in vds {
+                    eprintln!("PROBE {tag}   {}", self.seam_vd(k, brep, vd));
+                }
+            }
+        }
+        for pe in self.proto_edges().to_vec() {
+            if let Some(e) = self.proto_edge(pe) {
+                eprintln!("PROBE {tag} pe {pe:?} {:?}->{:?} eds {:?}", e.start_proto_vertex(), e.end_proto_vertex(), e.edge_definitions());
+            }
         }
     }
 }
