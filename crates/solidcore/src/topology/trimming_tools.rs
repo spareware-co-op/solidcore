@@ -73,7 +73,8 @@
 //!   `sRet = SM_ERR`) and a curve off the plane (`return SM_ERR` after all outputs are
 //!   set) are reported in [`OrderedLoops`] rather than as an error, so the outputs
 //!   upstream sets stay observable; [`OrderedLoops::status`] gives upstream's status.
-//!   Not upstream: a loop whose segments close exactly has its plane's normal (Newell's
+//!   Fork (spareware-co-op/solidcore):
+//!   a loop whose segments close exactly has its plane's normal (Newell's
 //!   sum) summed about the first curve's start point, not in absolute coordinates, and
 //!   a coordinate every loop point shares is the base point's exactly, so loops whose
 //!   points all lie on a plane of constant x, y or z give that plane exactly (upstream's
@@ -1732,7 +1733,8 @@ fn loops_turn_normal(k: &Kernel, curves: &[Curve], center: Point3) -> Result<Vec
     Ok(normal)
 }
 
-/// Not upstream: whether a loop's segments (`points` in pairs, a segment's start then its
+/// Fork (spareware-co-op/solidcore):
+/// whether a loop's segments (`points` in pairs, a segment's start then its
 /// end) close exactly, each segment's end the next one's start and the last one's end the
 /// first one's start. Newell's sum over such a chain has the same exact value about any
 /// point; over a chain that does not close it depends on the point.
@@ -1828,7 +1830,8 @@ pub fn order_curves_into_loops(k: &Kernel, curves: &[Curve], tol_3d: f64) -> Res
     let turn_normal = loops_turn_normal(k, curves, out.curves_box.sphere_bound().center)?;
 
     let mut plane_base_count: usize = 0;
-    // Not upstream: the point a closed loop's Newell sum is taken about (its exact value
+    // Fork (spareware-co-op/solidcore):
+    // the point a closed loop's Newell sum is taken about (its exact value
     // does not depend on it), so a loop level in a coordinate gives each term of that
     // coordinate exactly zero; and the coordinates every loop point shares, so far.
     let reference = vertex_points.first().copied().unwrap_or(out.plane_point);
@@ -1968,7 +1971,8 @@ pub fn order_curves_into_loops(k: &Kernel, curves: &[Curve], tol_3d: f64) -> Res
         out.loop_counts.push(loop_edges);
 
         // for every current-loop point pair - gather loop point sum and the normal sum
-        // Not upstream: Newell's sum is taken about `reference` when the loop's segments
+        // Fork (spareware-co-op/solidcore):
+        // Newell's sum is taken about `reference` when the loop's segments
         // close exactly; a loop that does not close keeps upstream's sum about the origin
         // (`segments_close`).
         let about = if segments_close(&loop_points) {
@@ -2015,7 +2019,8 @@ pub fn order_curves_into_loops(k: &Kernel, curves: &[Curve], tol_3d: f64) -> Res
 
     // let the planeBase = Avg(All Plane Points)
     // operator/(v, d): plain division (`/=` guards tiny divisors)
-    // Not upstream: a coordinate every loop point shares is the base point's exactly (the
+    // Fork (spareware-co-op/solidcore):
+    // a coordinate every loop point shares is the base point's exactly (the
     // average of equal numbers rounds otherwise: three times 0.1, divided by 3, is
     // 0.10000000000000002); the others are upstream's average.
     let count = plane_base_count as f64;
