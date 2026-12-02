@@ -177,3 +177,39 @@ fn a_loop_whose_segments_do_not_meet_keeps_the_original_sum() {
     );
     assert_eq!(fit.plane_point.z, 0.1);
 }
+
+#[test]
+fn a_loop_level_in_any_coordinate_lies_on_it_exactly() {
+    // the rectangle 2 by 4 at 0.1 in x, in y and in z: the fit's base point is the average of
+    // the eight segment starts (four corners, four midpoints), whose other two coordinates
+    // average exactly to 1 and 2, while eight times 0.1 summed one by one and divided by 8 is
+    // 0.09999999999999999; the cap plane takes the shared 0.1 exactly, on every axis
+    let k = Kernel::default();
+    let seg = |a: Vec3, b: Vec3| Curve::from(Line::create_line_segment(3, a, b, None).unwrap());
+    let original = (0..8).fold(0.0, |sum, _| sum + 0.1) / 8.0;
+    assert_ne!(original, 0.1);
+    for axis in 0..3 {
+        // (u, v) in the rectangle, put on the two axes other than `axis`, at 0.1 on `axis`
+        let at = |u: f64, v: f64| {
+            let mut c = [0.0; 3];
+            c[axis] = 0.1;
+            c[(axis + 1) % 3] = u;
+            c[(axis + 2) % 3] = v;
+            Vec3::new(c[0], c[1], c[2])
+        };
+        let curves = [
+            seg(at(0.0, 0.0), at(2.0, 0.0)),
+            seg(at(2.0, 0.0), at(2.0, 4.0)),
+            seg(at(2.0, 4.0), at(0.0, 4.0)),
+            seg(at(0.0, 4.0), at(0.0, 0.0)),
+        ];
+        let fit = order_curves_into_loops(&k, &curves, 1e-5).unwrap();
+        assert_eq!(fit.loop_counts, [4], "axis {axis}");
+        assert_eq!(fit.plane_point, at(1.0, 2.0), "axis {axis}");
+        let n = [fit.plane_normal.x, fit.plane_normal.y, fit.plane_normal.z];
+        for (i, c) in n.iter().enumerate() {
+            let want = if i == axis { 1.0 } else { 0.0 };
+            assert_eq!(c.abs(), want, "axis {axis}: normal {n:?}");
+        }
+    }
+}
