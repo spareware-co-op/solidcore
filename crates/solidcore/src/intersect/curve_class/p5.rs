@@ -946,6 +946,8 @@ impl<O: ClassObject> CurveClassification<O> {
                 self.set_source_reach(reach);
                 regional = reach.has_region();
                 reach.contact_tolerance(xsect_tol3d(k, source_zone), summed)
+            } else if seam_end_of_face_probe(geometry, vertex, self.face())? {
+                crate::geom::tol::coincidence_tol_3d(k, source_zone, vertex_zone)
             } else {
                 summed
             };
@@ -2767,5 +2769,30 @@ mod tests {
                 );
             }
         }
+    }
+}
+
+// SEAM PROBE (scratch, never committed): the fix candidate
+fn seam_end_of_face_probe<O: ClassObject>(
+    geometry: &impl ClassGeometry<O>,
+    vertex: O,
+    face: Option<O>,
+) -> Result<bool> {
+    let Some(face) = face else {
+        return Ok(false);
+    };
+    match (geometry.topology_entity(vertex), geometry.topology_entity(face)) {
+        (Some((b, EntityRef::Vertex(v))), Some((fb, EntityRef::Face(f)))) if std::ptr::eq(b, fb) => {
+            let (mut seam, mut material) = (false, false);
+            for e in crate::topology::vertex::edges(b, v, None)? {
+                if crate::topology::edge::face_on_both_sides(b, e, f)? {
+                    seam = true;
+                } else {
+                    material = true;
+                }
+            }
+            Ok(seam && material)
+        }
+        _ => Ok(false),
     }
 }

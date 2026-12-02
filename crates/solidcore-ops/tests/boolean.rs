@@ -6958,3 +6958,40 @@ fn zz_seam_probe() {
         Err(e) => eprintln!("PROBE RESULT d {d:e} err {e:?} {:?}", session::take_failure_detail()),
     }
 }
+
+// SEAM PROBE (scratch, never committed)
+#[test]
+fn zz_seam_sweep() {
+    let Some(part) = std::env::var_os("SEAM_PART") else {
+        return;
+    };
+    let part: usize = part.to_str().unwrap().parse().unwrap();
+    all_fixes();
+    let exact = volume(&seam_cut(0.0, false).unwrap().unwrap());
+    let mut ds: Vec<f64> = Vec::new();
+    for i in 0..=19 {
+        ds.push(i as f64 * 1e-6);
+    }
+    for i in 190..=310 {
+        ds.push(i as f64 * 1e-7);
+    }
+    for d in [1e-9, 1e-7, 3e-7, 7.868_858_162e-6, 1.1e-5, 1.3e-5, 1.5e-5, 3.5e-5, 4e-5, 5e-5, 7e-5, 1e-4] {
+        ds.push(d);
+    }
+    for (i, d) in ds.into_iter().enumerate() {
+        if i % 4 != part {
+            continue;
+        }
+        let mut vols = Vec::new();
+        for reversed in [false, true] {
+            let g = seam_cut_gives(d, exact, reversed);
+            if let Ok((_, Some(v))) = &g {
+                vols.push(*v);
+            }
+            eprintln!("SWEEP d {d:e} rev {reversed} {g:?}");
+        }
+        if vols.len() == 2 && vols[0] != vols[1] {
+            eprintln!("SWEEP d {d:e} VOLUMES DIFFER");
+        }
+    }
+}
