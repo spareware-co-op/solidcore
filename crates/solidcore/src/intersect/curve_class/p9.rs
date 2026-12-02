@@ -630,6 +630,9 @@ impl<O: ClassObject> CurveClassification<O> {
                 }
                 solutions = kept;
             }
+            if edge.seam.is_none() && !self.face_known_seam_free() {
+                solutions = runs_to_unreached_seam_ends_probe(k, self, geometry, working, target, edge, source_zone, tolerance, solutions)?;
+            }
             if let (true, Some(seam_ends)) = (narrowed, edge.seam) {
                 // A stretch along the seam that the intersector reports only within the
                 // band of both tolerances stands where an enclosure proves every point of
@@ -1400,4 +1403,104 @@ mod tests {
         assert_eq!(hits, 3);
         assert!(reused >= 3);
     }
+}
+
+// SEAM PROBE (scratch, never committed): the second fix candidate
+#[allow(clippy::too_many_arguments)]
+fn runs_to_unreached_seam_ends_probe<O: ClassObject>(
+    k: &Kernel,
+    cc: &CurveClassification<O>,
+    geometry: &impl ClassGeometry<O>,
+    working: &Curve,
+    target: &Curve,
+    edge: &BoundaryEdge<O>,
+    source_zone: f64,
+    tolerance: f64,
+    solutions: Vec<Solution<O>>,
+) -> Result<Vec<Solution<O>>> {
+    if !solutions.iter().any(|s| s.solution_type == SolutionType::RangeOfValues) {
+        return Ok(solutions);
+    }
+    let Some(face) = cc.face() else {
+        return Ok(solutions);
+    };
+    let (Some((brep, EntityRef::Edge(e))), Some((fb, EntityRef::Face(f)))) =
+        (geometry.topology_entity(edge.edge), geometry.topology_entity(face))
+    else {
+        return Ok(solutions);
+    };
+    if !std::ptr::eq(brep, fb) {
+        return Ok(solutions);
+    }
+    let (start, end) = crate::topology::edge::start_end_vertices(brep, e)?;
+    let mut balls: Vec<(Point3, f64)> = Vec::new();
+    for v in [start, end].into_iter().flatten() {
+        let (mut seam, mut material) = (false, false);
+        for e2 in crate::topology::vertex::edges(brep, v, None)? {
+            if crate::topology::edge::face_on_both_sides(brep, e2, f)? {
+                seam = true;
+            } else {
+                material = true;
+            }
+        }
+        if !(seam && material) {
+            continue;
+        }
+        let point = crate::topology::vertex::point(brep, v)?;
+        let zone = crate::topology::vertex::tolerance(brep, v)?;
+        let dropped = working.drop_point(k, &cc.interval(), point, None, tolerance, None, SolverOperation::Minimize)?;
+        let size = point.max_dimension();
+        let reached = dropped.success && within_coincidence_tol(k, dropped.distance, source_zone, zone, size);
+        if crate::topology::proto_topology::p2::seam_on() {
+            eprintln!("PROBE fix2 vertex {v:?} {point:?} drop {} {:e} reached {reached}", dropped.success, dropped.distance);
+        }
+        if !reached {
+            balls.push((point, coincidence_tol_3d(k, zone, edge.zone_tol_3d)));
+        }
+    }
+    if balls.is_empty() {
+        return Ok(solutions);
+    }
+    let at_vertex = |e: f64| -> Result<bool> {
+        let p = target.evaluate_point(k, e)?;
+        Ok(balls.iter().any(|&(c, r)| within_coincidence_tol(k, p.distance(c), r, r, p.max_dimension().max(c.max_dimension()))))
+    };
+    let mut kept = Vec::with_capacity(solutions.len());
+    for s in solutions {
+        if s.solution_type != SolutionType::RangeOfValues {
+            kept.push(s);
+            continue;
+        }
+        let ends = [(s.start.param(0)?, s.start.param(1)?), (s.end.param(0)?, s.end.param(1)?)];
+        let off = [at_vertex(ends[0].1)?, at_vertex(ends[1].1)?];
+        let other = match off {
+            [true, false] => ends[1],
+            [false, true] => ends[0],
+            _ => {
+                if off == [true, true] && crate::topology::proto_topology::p2::seam_on() {
+                    eprintln!("PROBE fix2 both ends at the vertex: kept");
+                }
+                kept.push(s);
+                continue;
+            }
+        };
+        let ivl_t = Extent1d::from_min_max(min2(ends[0].0, ends[1].0), max2(ends[0].0, ends[1].0));
+        let ivl_e = Extent1d::from_min_max(min2(ends[0].1, ends[1].1), max2(ends[0].1, ends[1].1));
+        let found = crate::curve::curve::p3::local_curve_intersect(k, working, &ivl_t, target, &ivl_e, tolerance, other.0, other.1)?;
+        if crate::topology::proto_topology::p2::seam_on() {
+            eprintln!("PROBE fix2 run t {:?} e {:?} replaced by {:?}", (ends[0].0, ends[1].0), (ends[0].1, ends[1].1), found.as_ref().map(|c| (c.my_param, c.other_param, c.deviation)));
+        }
+        if let Some(c) = found {
+            if c.deviation <= tolerance && !at_vertex(c.other_param)? {
+                let mut p = s;
+                p.solution_type = SolutionType::SingleValue;
+                *p.start.param_mut(0)? = c.my_param;
+                *p.start.param_mut(1)? = c.other_param;
+                p.start.solution_value = c.deviation;
+                p.end = p.start;
+                kept.push(p);
+            }
+        }
+    }
+    Ok(kept)
 }
