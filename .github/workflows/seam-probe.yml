@@ -17,20 +17,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup show
       - run: cargo test -p solidcore-ops --test boolean --no-run
-      - name: sweep
-        run: |
+      - run: |
           set -u
-          for p in 0 1 2 3; do
-            SEAM_PART=$p timeout 3000 cargo test -q -p solidcore-ops --test boolean -- --exact zz_seam_sweep --nocapture --test-threads 1 > probe-sweep-$p.txt 2>&1 &
+          for d in $(cat probe-distances.txt); do
+            SEAM_PROBE=1 SEAM_D=$d timeout 900 cargo test -q -p solidcore-ops --test boolean -- --exact zz_seam_probe --nocapture --test-threads 1 > probe-$d.txt 2>&1 || true
+            grep "PROBE RESULT" probe-$d.txt || tail -3 probe-$d.txt
           done
-          wait
-          cat probe-sweep-*.txt | grep SWEEP | sort -t' ' -k3 -g > probe-sweep.txt || true
-          grep -c "Ok((Valid" probe-sweep.txt || true
-          grep -v "Ok((Valid" probe-sweep.txt || true
-      - name: seam tests
-        run: |
-          timeout 1800 cargo test -q -p solidcore-ops --test boolean -- seam --test-threads 4 > probe-tests.txt 2>&1 || true
-          tail -30 probe-tests.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
