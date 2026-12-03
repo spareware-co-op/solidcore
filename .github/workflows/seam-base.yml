@@ -1,0 +1,42 @@
+# Scratch: the fork's four new window tests on the base code (main 3d0121e9b with only the fix's
+# tests/boolean.rs): each must fail there. Never merged, the branch is deleted after.
+name: seam base
+on:
+  push:
+    branches: ['probe/seam-cut-base*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "2"
+jobs:
+  base:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Swap
+        run: |
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: The window tests at the base
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          git log -1 --format='%H %P %s'
+          git diff --stat HEAD~1 HEAD
+          cargo test --profile goldens -p solidcore-ops --test boolean the_seam_cut_is_one_valid_solid_across_the_window -- --test-threads 4 2>&1 | tee base.txt | grep -E '^test |test result'
+          n=$(grep -c '^test the_seam_cut_is_one_valid_solid_across_the_window_[0-3] \.\.\. FAILED$' base.txt)
+          echo "failed at the base: $n of 4"
+          grep -E '^reversed (false|true) d ' base.txt | awk '{print $2}' | sort | uniq -c
+          grep -E '^reversed false d ' base.txt | cut -c1-200
+          [ "$n" = 4 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: base
+          path: base.txt
