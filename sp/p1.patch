@@ -1,0 +1,677 @@
+diff --git a/.github/workflows/construct-server.yml b/.github/workflows/construct-server.yml
+index 2c9b593bf..cc0862197 100644
+--- a/.github/workflows/construct-server.yml
++++ b/.github/workflows/construct-server.yml
+@@ -351,7 +351,7 @@ jobs:
+         with:
+           save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+           # The pinned commit of solidcore (geom-solidcore's Cargo.toml).
+-          key: server-kernel-3d0121e9b7226b4e21c155d9d5d75572168618d9
++          key: server-kernel-92e610edfa458e7cf63e9cb9609c3a459607f461
+           workspaces: projects/spare-construct/server -> target
+           add-rust-environment-hash-key: false
+       - name: Build with the kernel feature
+@@ -387,7 +387,7 @@ jobs:
+       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+         with:
+           save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+-          key: solidcore-browser-3d0121e9b7226b4e21c155d9d5d75572168618d9
++          key: solidcore-browser-92e610edfa458e7cf63e9cb9609c3a459607f461
+           workspaces: projects/engines/geometry/geom-solidcore -> target
+           add-rust-environment-hash-key: false
+       - name: Check geom-solidcore for wasm32-unknown-unknown
+@@ -510,7 +510,7 @@ jobs:
+         with:
+           save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+           # The pinned commit of solidcore (geom-solidcore's Cargo.toml).
+-          key: checklist-kernel-3d0121e9b7226b4e21c155d9d5d75572168618d9
++          key: checklist-kernel-92e610edfa458e7cf63e9cb9609c3a459607f461
+           workspaces: |
+             projects/spare-construct/server
+             projects/spare-construct/server/shapes-kernel
+@@ -742,7 +742,7 @@ jobs:
+         with:
+           save-if: ${{ matrix.engine == 'default' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+           # The pinned commit of solidcore (geom-solidcore's Cargo.toml), as the other kernel jobs.
+-          key: sections-${{ matrix.engine }}-3d0121e9b7226b4e21c155d9d5d75572168618d9
++          key: sections-${{ matrix.engine }}-92e610edfa458e7cf63e9cb9609c3a459607f461
+           workspaces: |
+             projects/spare-construct/server -> target
+             projects/spare-construct/server/shapes-kernel -> target
+diff --git a/.github/workflows/kernel.yml b/.github/workflows/kernel.yml
+index 864550f76..4c754c49b 100644
+--- a/.github/workflows/kernel.yml
++++ b/.github/workflows/kernel.yml
+@@ -1479,7 +1479,7 @@ jobs:
+           save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+           # The pinned commit of solidcore (geom-solidcore's Cargo.toml); the cache adds the
+           # hash of the lock files and rust-toolchain.toml, which names the toolchain.
+-          key: solidcore-3d0121e9b7226b4e21c155d9d5d75572168618d9
++          key: solidcore-92e610edfa458e7cf63e9cb9609c3a459607f461
+           workspaces: projects/engines/geometry/geom-solidcore -> target
+           # Named without the runner image's own compilers (decision 32.90).
+           add-rust-environment-hash-key: false
+@@ -1514,7 +1514,7 @@ jobs:
+             echo "::error::The tests that fail are not exactly the named faults of tests/named-faults.json."
+             exit 1
+           fi
+-          test "$ran" -ge 182
++          test "$ran" -ge 184
+ 
+   solidcore-wasm:
+     # The same tests of geom-solidcore as the job `solidcore`, built for wasm32-wasip1 and run under
+@@ -1556,7 +1556,7 @@ jobs:
+           save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+           # The pinned commit of solidcore (geom-solidcore's Cargo.toml); the cache adds the
+           # hash of the lock files and rust-toolchain.toml, which names the toolchain.
+-          key: solidcore-wasm-3d0121e9b7226b4e21c155d9d5d75572168618d9
++          key: solidcore-wasm-92e610edfa458e7cf63e9cb9609c3a459607f461
+           workspaces: projects/engines/geometry/geom-solidcore -> target
+           # Named without the runner image's own compilers (decision 32.90).
+           add-rust-environment-hash-key: false
+@@ -1607,7 +1607,7 @@ jobs:
+             echo "::error::The tests that fail under wasmtime are not exactly the named faults of tests/named-faults.json."
+             exit 1
+           fi
+-          test "$ran" -ge 182
++          test "$ran" -ge 184
+ 
+   # The goldens on wasm32 and the proof of the guard through them, eight parts to a runtime, a
+   # build each (the owner's rule of 15 minutes a job). On main's run 43953631233 the leg under
+diff --git a/projects/engines/geometry/geom-solidcore/Cargo.lock b/projects/engines/geometry/geom-solidcore/Cargo.lock
+index 95fb7be9d..73bfc6da3 100644
+--- a/projects/engines/geometry/geom-solidcore/Cargo.lock
++++ b/projects/engines/geometry/geom-solidcore/Cargo.lock
+@@ -498,7 +498,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+ [[package]]
+ name = "solidcore"
+ version = "1.0.1"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "serde",
+  "spade",
+@@ -508,7 +508,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-convert"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "solidcore",
+  "solidcore-record",
+@@ -517,7 +517,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-ops"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "serde",
+  "solidcore",
+@@ -528,7 +528,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-record"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -538,7 +538,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-tess"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "rayon",
+  "serde",
+diff --git a/projects/engines/geometry/geom-solidcore/Cargo.toml b/projects/engines/geometry/geom-solidcore/Cargo.toml
+index 2ed31ccfa..6dc084907 100644
+--- a/projects/engines/geometry/geom-solidcore/Cargo.toml
++++ b/projects/engines/geometry/geom-solidcore/Cargo.toml
+@@ -22,17 +22,17 @@ description = "Spare Kit geometry kernel: solidcore, taken whole at one commit,
+ # They are not free of unsafe code: hashbrown, smallvec, allocator-api2 and foldhash (all through
+ # spade) use it, among others.
+ # The pin moves only through every case in tests/cases.rs passing first.
+-solidcore = { git = "https://github.com/spareware-co-op/solidcore", rev = "3d0121e9b7226b4e21c155d9d5d75572168618d9" }
++solidcore = { git = "https://github.com/spareware-co-op/solidcore", rev = "92e610edfa458e7cf63e9cb9609c3a459607f461" }
+ # solidcore's own record of a body (solidcore-record, Apache-2.0) and its writer
+ # (solidcore-convert, Apache-2.0), from the same repository at the same commit: the plain B-rep
+ # this crate converts into the kernel's body. They add serde, serde_json and thiserror (each MIT
+ # OR Apache-2.0), already in the tree.
+-solidcore-convert = { git = "https://github.com/spareware-co-op/solidcore", rev = "3d0121e9b7226b4e21c155d9d5d75572168618d9" }
+-solidcore-record = { git = "https://github.com/spareware-co-op/solidcore", rev = "3d0121e9b7226b4e21c155d9d5d75572168618d9" }
++solidcore-convert = { git = "https://github.com/spareware-co-op/solidcore", rev = "92e610edfa458e7cf63e9cb9609c3a459607f461" }
++solidcore-record = { git = "https://github.com/spareware-co-op/solidcore", rev = "92e610edfa458e7cf63e9cb9609c3a459607f461" }
+ # solidcore's mesher (solidcore-tess, Apache-2.0), from the same repository at the same commit: its
+ # planar triangulation fills each flat face of a display mesh (`engine`). It adds spade (MIT OR
+ # Apache-2.0), its constrained Delaunay triangulation, and rayon (MIT OR Apache-2.0) off wasm32.
+-solidcore-tess = { git = "https://github.com/spareware-co-op/solidcore", rev = "3d0121e9b7226b4e21c155d9d5d75572168618d9" }
++solidcore-tess = { git = "https://github.com/spareware-co-op/solidcore", rev = "92e610edfa458e7cf63e9cb9609c3a459607f461" }
+ # The kernel's own crates the converted body is made of and checked by (Apache-2.0, this
+ # repository).
+ geom-check = { path = "../crates/geom-check" }
+@@ -80,6 +80,7 @@ bigdecimal = "=0.4.8"
+ geom-make = { path = "../crates/geom-make" }
+ geom-op = { path = "../crates/geom-op" }
+ # solidcore's operations (solidcore-ops, Apache-2.0), from the same repository at the same commit:
+-# SC-9's seam cut runs through them exactly as solidcore's own test runs it. It adds no crate to
+-# the tree (solidcore, solidcore-record, solidcore-convert and serde, all there already).
+-solidcore-ops = { git = "https://github.com/spareware-co-op/solidcore", rev = "3d0121e9b7226b4e21c155d9d5d75572168618d9" }
++# the seam cut (src/seam_cut.rs) runs through them exactly as solidcore's own test runs it. It
++# adds no crate to the tree (solidcore, solidcore-record, solidcore-convert and serde, all there
++# already).
++solidcore-ops = { git = "https://github.com/spareware-co-op/solidcore", rev = "92e610edfa458e7cf63e9cb9609c3a459607f461" }
+diff --git a/projects/engines/geometry/geom-solidcore/src/engine.rs b/projects/engines/geometry/geom-solidcore/src/engine.rs
+index 694614b0a..710fe7b97 100644
+--- a/projects/engines/geometry/geom-solidcore/src/engine.rs
++++ b/projects/engines/geometry/geom-solidcore/src/engine.rs
+@@ -101,7 +101,7 @@ use crate::{Corner, Hole, Modeller, Solid};
+ pub const ENGINE: &str = "geom-solidcore";
+ 
+ /// solidcore's repository and the commit this crate pins (its Cargo.toml's `rev`).
+-pub const SOLIDCORE: &str = "solidcore https://github.com/spareware-co-op/solidcore 3d0121e9b7226b4e21c155d9d5d75572168618d9";
++pub const SOLIDCORE: &str = "solidcore https://github.com/spareware-co-op/solidcore 92e610edfa458e7cf63e9cb9609c3a459607f461";
+ 
+ /// The operation path the engine's kernel calls run under.
+ const PATH: [u8; 16] = *b"geom-solidcore-e";
+diff --git a/projects/engines/geometry/geom-solidcore/src/lib.rs b/projects/engines/geometry/geom-solidcore/src/lib.rs
+index f06b470f2..860d7d057 100644
+--- a/projects/engines/geometry/geom-solidcore/src/lib.rs
++++ b/projects/engines/geometry/geom-solidcore/src/lib.rs
+@@ -47,7 +47,7 @@
+ //! prism does not, lofting flat walls as rows of its own, and subtracting and uniting flat-faced
+ //! solids by the kernel's own `geom-bool`.
+ //!
+-//! Method: solidcore at commit 3d0121e9b7226b4e21c155d9d5d75572168618d9 of the project's fork of
++//! Method: solidcore at commit 92e610edfa458e7cf63e9cb9609c3a459607f461 of the project's fork of
+ //! tangency-labs/solidcore (Apache-2.0), taken whole behind the kernel's interface as decision
+ //! 32.70 sets out (`projects/engines/geometry/architecture/32-decisions.md`); its methods are
+ //! SMLib's. Its record of a body is written by its own `solidcore-convert` and read here.
+diff --git a/projects/engines/geometry/geom-solidcore/src/seam_cut.rs b/projects/engines/geometry/geom-solidcore/src/seam_cut.rs
+index 4b2ca4cfb..18eb5a208 100644
+--- a/projects/engines/geometry/geom-solidcore/src/seam_cut.rs
++++ b/projects/engines/geometry/geom-solidcore/src/seam_cut.rs
+@@ -1,46 +1,46 @@
+-//! SC-9's seam cut: solidcore's own cut of a bar by a circle whose wall's seam ends near the bar's
+-//! edge, run through solidcore-ops as solidcore's test runs it, held to the named fault's list.
++//! The seam cut of issue #1478: solidcore's own cut of a bar by a circle whose wall's seam ends
++//! near the bar's edge, run through solidcore-ops as solidcore's test runs it, one valid solid at
++//! every distance of the window where the boolean refused it until the fork's fix (decision
++//! 32.113).
+ //!
+ //! What it does: [`seam_cut`] builds solidcore-ops' test case
+ //! `a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid`: a bar of L section, 100
+ //! long, less the circle of radius 4.717 on the plane at 45 degrees through the step's top edge,
+ //! its centre `d` off that edge, swept 60 against its normal into the bar, with every one of
+-//! solidcore's fixes on. [`gives`] reads what a cut gives: one valid solid, the boolean's refusal
+-//! of a result whose every region is void (its classification stage's defect, read in the
+-//! kernel's own words, `session::take_failure_detail`), or an empty result an operand's vertex
+-//! refutes. The named fault SC-9 (`tests/named-faults.json`) lists the window's distances and
+-//! what each gives, natively (`window`) and in WebAssembly (`window_wasm32`), as the sweep
+-//! measured them. `seam_cut_window_is_one_valid_solid` expects one valid solid at
+-//! every listed distance and so fails, by design, while the fault stands;
+-//! `seam_cut_window_gives_what_the_named_fault_lists` holds every distance to the list.
++//! solidcore's fixes on. [`window_holds`] cuts it `i` 1e-7 off for every `i` from 199 to 284: the
++//! range the boolean refused at the old pin (2.01e-5 to 2.82e-5, the named fault SC-9 of decision
++//! 32.111, now gone) and two distances on either side. The four tests
++//! `the_seam_cut_is_one_valid_solid_across_the_window_0` to `_3` take a quarter of the distances
++//! each, so they run side by side.
+ //!
+ //! Guarantees:
+ //!
+-//! - **The fault cannot move unseen.** A listed distance that starts to give anything other than
+-//!   what SC-9 lists fails `seam_cut_window_gives_what_the_named_fault_lists`; a fault fixed at
+-//!   every distance makes `seam_cut_window_is_one_valid_solid` pass, which `kernel.yml`'s job
+-//!   `solidcore` refuses until SC-9 leaves the named list.
+-//! - **A refusal is the one named.** A void result counts only when the kernel's words are
+-//!   exactly [`VOID`]; an empty result only when the vertex that refutes it is the bar's far
+-//!   corner on the step's edge. Any other error fails the test.
+-//! - **A valid cut is checked,** at solidcore's full level, as one solid, its volume within the
+-//!   wall's swept area times `d` of the cut's at 0 (as solidcore's test holds it).
++//! - **One valid solid throughout.** At every distance the cut is one solid, valid at solidcore's
++//!   full level, its volume within the wall's swept area times `d` of the cut's at 0 (as
++//!   solidcore's test holds it), with as many faces, edges and vertices as a cut outside the
++//!   window on the same side of [`SUM`]: the cut 3e-5 off past it; the cut 1.9e-5 off at 1.99e-5
++//!   and 2e-5, where the seam's end lies within that sum of the bar's edge too and the cut has
++//!   one edge and one vertex fewer. A refusal fails the test with the kernel's own words for it
++//!   (`session::take_failure_detail`).
++//! - **On every target the cases run on.** `kernel.yml`'s jobs `solidcore` (natively) and
++//!   `solidcore-wasm` (under wasmtime) run these tests with the rest of the crate's.
+ //!
+ //! Method: solidcore's own test of the cut, at the commit linked below (solidcore-ops,
+-//! `tests/boolean.rs`), and its operations at the pin (decision 32.111,
+-//! `projects/engines/geometry/architecture/32-decisions.md`, with its sweep of every distance
+-//! from 1.9e-5 to 3.1e-5 in steps of 1e-7, natively and, run inside this crate, under wasmtime).
++//! `tests/boolean.rs`), and its operations at the pin, where the fork's
++//! `the_seam_cut_is_one_valid_solid_across_the_window_0` to `_3` hold the same distances for
++//! this sweep and for the circle with its normal reversed (decision 32.113,
++//! `projects/engines/geometry/architecture/32-decisions.md`).
+ //!
+ //! Cost: one bar, one swept circle and one boolean per distance, about a second each
+-//! unoptimised.
++//! unoptimised: 86 distances, and in each test the cuts at 0, 1.9e-5 and 3e-5 off, 98 cuts in
++//! all.
+ //!
+ //! Source: PORT from solidcore, Apache-2.0,
+ //!   <https://github.com/tangency-labs/solidcore/blob/c248d5c69205f16cd0e492337c74c8ec7ad053bb/crates/solidcore-ops/tests/boolean.rs>
+ //!   Copyright (c) 2026 The solidcore contributors
+ //!   Changed for Spare Kit: its cut (the bar's profile, the circle, the two sweeps and the
+-//!   boolean, through solidcore-ops) is taken as written there, in [`seam_cut`]; the distances,
+-//!   the reading of what each gives, the check against the named fault's list and the window of
+-//!   distances are ours.
++//!   boolean, through solidcore-ops) is taken as written there, in [`seam_cut`]; the distances
++//!   and what each must give are ours.
+ //! SPDX-License-Identifier: Apache-2.0
+ 
+ #![allow(
+@@ -56,19 +56,15 @@ use std::f64::consts::{FRAC_1_SQRT_2, TAU};
+ use solidcore_ops::boolean::boolean;
+ use solidcore_ops::session;
+ use solidcore_ops::sweep::{Curve, DraftCorner, extrude};
+-use solidcore_ops::{Body, BooleanOp, CheckLevel, Error};
++use solidcore_ops::{Body, BooleanOp, CheckLevel};
+ 
+ /// The radius of [`seam_cut`]'s circle.
+ const RADIUS: f64 = 4.716_990_566_008_734;
+ 
+-/// The kernel's words for a void result: a defect of the boolean's classification stage,
+-/// `solid_result_holds`.
+-const VOID: &str = "boolean::api_brep::boolean: stage_failed: classifying the operands into the \
+-                    result failed: the result of two solids keeps faces that bound no material: \
+-                    every region of it is void, so its volume is 0 though faces are left";
+-
+-/// The bar's far corner on the step's top edge, which refutes an empty result.
+-const FAR_CORNER: [f64; 3] = [100.0, 12.527075811882755, 19.566787029154483];
++/// The sum of the two tolerances solidcore gives the bar's faces and edge (1e-5 each): the window
++/// is the distances past it at which the seam's end lies within it of both faces beside the edge
++/// (`d` / sqrt 2 at most 2e-5).
++const SUM: f64 = 2e-5;
+ 
+ /// The cut, the circle's centre `d` off the bar's edge.
+ fn seam_cut(d: f64) -> solidcore_ops::Result<Option<Body>> {
+@@ -124,79 +120,62 @@ fn seam_cut(d: f64) -> solidcore_ops::Result<Option<Body>> {
+     boolean(bar, tool, BooleanOp::Subtract)
+ }
+ 
+-/// What [`seam_cut`] `d` off gives, as the named list writes it (`valid`, `void`,
+-/// `empty_refuted`), given `exact`, the volume at 0; anything else in words.
+-fn gives(d: f64, exact: f64) -> Result<&'static str, String> {
+-    let _ = session::take_failure_detail();
+-    match seam_cut(d) {
+-        Ok(Some(r)) => {
+-            let report = r.check(CheckLevel::All).unwrap();
+-            let solids = r.solid_count().unwrap();
+-            let v = r.volume(1e-8).unwrap();
+-            let bound = TAU * RADIUS * 60.0 * d + 1e-7 * exact;
+-            if report.is_valid() && solids == 1 && (v - exact).abs() <= bound {
+-                Ok("valid")
+-            } else {
+-                Err(format!(
+-                    "d {d}: valid {} solids {solids} volume {v} against {exact}",
+-                    report.is_valid()
+-                ))
++/// The cut `i` 1e-7 off for every `i` from 199 to 284 that leaves `part` over 4: each one valid
++/// solid of the volume the wall's move allows, with the faces, edges and vertices of the cut 3e-5
++/// off past [`SUM`] and of the cut 1.9e-5 off at or within it. Every distance that is not is
++/// listed in the failure, with what it gave.
++fn window_holds(part: u32) {
++    let exact = seam_cut(0.0).unwrap().unwrap().volume(1e-8).unwrap();
++    let outside = seam_cut(3e-5).unwrap().unwrap().counts().unwrap();
++    let within = seam_cut(1.9e-5).unwrap().unwrap().counts().unwrap();
++    let mut wrong = Vec::new();
++    for i in (199..=284_u32).filter(|i| i % 4 == part) {
++        let d = f64::from(i) * 1e-7;
++        let (expected, at) = if d > SUM {
++            (&outside, "3e-5")
++        } else {
++            (&within, "1.9e-5")
++        };
++        let _ = session::take_failure_detail();
++        match seam_cut(d) {
++            Ok(Some(r)) => {
++                let valid = r.check(CheckLevel::All).unwrap().is_valid();
++                let solids = r.solid_count().unwrap();
++                let v = r.volume(1e-8).unwrap();
++                let counts = r.counts().unwrap();
++                let bound = TAU * RADIUS * 60.0 * d + 1e-7 * exact;
++                if !valid || solids != 1 || (v - exact).abs() > bound || counts != *expected {
++                    wrong.push(format!(
++                        "d {d}: valid {valid} solids {solids} volume {v} against {exact}, \
++                         faces, edges and vertices {counts:?} against {expected:?} {at} off"
++                    ));
++                }
+             }
++            other => wrong.push(format!(
++                "d {d}: {other:?} ({:?})",
++                session::take_failure_detail()
++            )),
+         }
+-        Err(Error::Status(1001)) if session::take_failure_detail().as_deref() == Some(VOID) => {
+-            Ok("void")
+-        }
+-        Err(Error::EmptyRefuted { at }) if at == FAR_CORNER => Ok("empty_refuted"),
+-        other => Err(format!(
+-            "d {d}: {other:?} ({:?})",
+-            session::take_failure_detail()
+-        )),
+     }
++    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+ }
+ 
+-/// SC-9's list for the target the tests run on: each distance of the window and what it gives.
+-/// The window is not quite the same natively and in WebAssembly (SC-9's `window` and
+-/// `window_wasm32`): at 2.34e-5 the cut builds natively and is refused, void, in WebAssembly.
+-fn window() -> Vec<(f64, String)> {
+-    let key = if cfg!(target_arch = "wasm32") {
+-        "window_wasm32"
+-    } else {
+-        "window"
+-    };
+-    let named: serde_json::Value =
+-        serde_json::from_str(include_str!("../tests/named-faults.json")).unwrap();
+-    let sc9 = named["faults"]
+-        .as_array()
+-        .unwrap()
+-        .iter()
+-        .find(|f| f["test"] == "seam_cut::seam_cut_window_is_one_valid_solid")
+-        .expect("SC-9 is named");
+-    sc9[key]
+-        .as_array()
+-        .expect("SC-9's window for this target")
+-        .iter()
+-        .map(|w| (w[0].as_f64().unwrap(), w[1].as_str().unwrap().to_owned()))
+-        .collect()
++#[test]
++fn the_seam_cut_is_one_valid_solid_across_the_window_0() {
++    window_holds(0);
+ }
+ 
+ #[test]
+-fn seam_cut_window_is_one_valid_solid() {
+-    let exact = seam_cut(0.0).unwrap().unwrap().volume(1e-8).unwrap();
+-    for (d, _) in window() {
+-        let g = gives(d, exact);
+-        assert_eq!(g.as_deref(), Ok("valid"), "d {d}");
+-    }
++fn the_seam_cut_is_one_valid_solid_across_the_window_1() {
++    window_holds(1);
+ }
+ 
+ #[test]
+-fn seam_cut_window_gives_what_the_named_fault_lists() {
+-    let exact = seam_cut(0.0).unwrap().unwrap().volume(1e-8).unwrap();
+-    let wrong: Vec<String> = window()
+-        .into_iter()
+-        .filter_map(|(d, named)| match gives(d, exact) {
+-            Ok(g) if g == named => None,
+-            g => Some(format!("d {d}: {g:?}, named {named}")),
+-        })
+-        .collect();
+-    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
++fn the_seam_cut_is_one_valid_solid_across_the_window_2() {
++    window_holds(2);
++}
++
++#[test]
++fn the_seam_cut_is_one_valid_solid_across_the_window_3() {
++    window_holds(3);
+ }
+diff --git a/projects/engines/geometry/geom-solidcore/tests/cases.rs b/projects/engines/geometry/geom-solidcore/tests/cases.rs
+index f22ac0bb8..1109251c0 100644
+--- a/projects/engines/geometry/geom-solidcore/tests/cases.rs
++++ b/projects/engines/geometry/geom-solidcore/tests/cases.rs
+@@ -835,14 +835,7 @@ fn named_faults_name_their_cases() {
+         let test = f["test"].as_str().expect("test");
+         let id = f["case"].as_str().unwrap_or("none");
+         if f["case"].is_null() {
+-            // a test of this file, or of geom-solidcore's own `seam_cut` module (SC-9)
+-            let found = match test.split_once("::") {
+-                Some(("seam_cut", name)) => {
+-                    include_str!("../src/seam_cut.rs").contains(&format!("\nfn {name}() {{"))
+-                }
+-                _ => source.contains(&format!("\nfn {test}() {{")),
+-            };
+-            assert!(found, "{test}");
++            assert!(source.contains(&format!("\nfn {test}() {{")), "{test}");
+             assert!(
+                 !names.lines().any(|l| l.ends_with(&format!(" {test}"))),
+                 "{test}"
+diff --git a/projects/engines/geometry/geom-solidcore/tests/engine.rs b/projects/engines/geometry/geom-solidcore/tests/engine.rs
+index bf0be00f1..798496531 100644
+--- a/projects/engines/geometry/geom-solidcore/tests/engine.rs
++++ b/projects/engines/geometry/geom-solidcore/tests/engine.rs
+@@ -286,7 +286,7 @@ fn the_engine_names_solidcore_and_its_pin() {
+         .lines()
+         .filter(|l| l.starts_with("solidcore"))
+         .collect();
+-    // solidcore's four crates, and solidcore-ops for SC-9's seam cut (tests/cases.rs)
++    // solidcore's four crates, and solidcore-ops for the seam cut (src/seam_cut.rs)
+     assert_eq!(lines.len(), 5, "{lines:?}");
+     assert!(lines.iter().all(|l| l.contains(&rev)), "{lines:?}");
+     let zone = ed
+diff --git a/projects/engines/geometry/geom-solidcore/tests/named-faults.json b/projects/engines/geometry/geom-solidcore/tests/named-faults.json
+index d247a471a..c83802e98 100644
+--- a/projects/engines/geometry/geom-solidcore/tests/named-faults.json
++++ b/projects/engines/geometry/geom-solidcore/tests/named-faults.json
+@@ -196,80 +196,6 @@
+       "solidcore_gives": "the extrusion it cuts with refused by the kernel's checker before the difference: 10 faults, the first \"group 3, edge 0: no certified test of this pair exists yet (edge 4)\"",
+       "expected": "two solids, the frame and the round core, of 13 faces and volume 36 - (4 - 0.25 pi), passed by the checker",
+       "blocks": "the extrusion of a profile with a round hole (geom-solidcore's extrude with a circle): behind it, the cap's evaluation (as SC-5) and then group 3's flat face holding a circle (CK-2); extrusions of polygons with polygon holes are not affected (bldg-49, bldg-50 pass)"
+-    },
+-    {
+-      "case": null,
+-      "test": "seam_cut::seam_cut_window_is_one_valid_solid",
+-      "fault": "SC-9, solidcore's boolean refuses a cut whose wall's seam ends near the edge it cuts, over a range of distances: solidcore's own seam cut (solidcore-ops' tests/boolean.rs, the original's #13295; src/seam_cut.rs runs it), a bar of L section less a circle of radius 4.717 swept 60 into it on the plane at 45 degrees through its step's top edge, the circle's centre d off the edge. Swept in steps of 1e-7 from 1.9e-5 to 3.1e-5 (decision 32.111, its sweep script and output in architecture/decisions/32-111-seam-sweep/), the cut is refused at 77 of the 121 distances, from 2.01e-5 to 2.82e-5 but at 2.06e-5, 2.1e-5, 2.22e-5, 2.24e-5 and 2.34e-5: as a defect of the boolean's classification (every region of the result void) at most of them, and from 2.71e-5 to 2.76e-5 and 2.79e-5 to 2.82e-5 as an empty result the bar's far corner refutes; it builds again from 2.83e-5. The original's own code (its main, 92c615cfa) refuses the same 77 distances when the circle is swept along its reversed normal (no turn, the frame exactly the mirror image, as the fork's exact half-turn makes it); swept against its normal, with its turn by 180 * PI / 180 rounded, it refuses 62 distances of the same range, 61 of them among ours: 16 distances it builds are refused only with the exact frame (2.02e-5, 2.05e-5, 2.09e-5, 2.13e-5 to 2.15e-5, 2.19e-5, 2.2e-5, 2.23e-5, 2.26e-5, 2.3e-5, 2.31e-5, 2.36e-5, 2.37e-5, 2.39e-5 and 2.4e-5, the original's own checks at 2.2e-5 and 2.4e-5 among them), and one it refuses, 2.22e-5, builds with it. Under WebAssembly (wasm32-wasip1 under wasmtime, the same sweep run inside this crate by seam_sweep_geom.sh) the cut is refused at 78 distances: the same 77 and 2.34e-5, as a void result; every other distance gives the same, each valid volume equal bit for bit. Natively the sweep gives the same, volumes included, with FMA and without it, so the difference at 2.34e-5 is WebAssembly's alone; its cause is not known. Issue #1478",
+-      "solidcore_gives": "at each distance of window (natively) and of window_wasm32 (in WebAssembly; the same distances, 2.34e-5 void), what it lists: valid (one valid solid of the volume the wall's move allows), void (Status(1001), in the kernel's words 'classifying the operands into the result failed: the result of two solids keeps faces that bound no material: every region of it is void, so its volume is 0 though faces are left') or empty_refuted (EmptyRefuted at the bar's far corner (100, 12.527075811882755, 19.566787029154483)); the list holds both distances of every edge, 1e-7 apart, and the middle of every longer run, from the last valid cut before the range (2e-5) to the first after it (2.83e-5)",
+-      "window": [
+-        [2e-05, "valid"],
+-        [2.01e-05, "void"],
+-        [2.03e-05, "void"],
+-        [2.05e-05, "void"],
+-        [2.06e-05, "valid"],
+-        [2.07e-05, "void"],
+-        [2.08e-05, "void"],
+-        [2.09e-05, "void"],
+-        [2.1e-05, "valid"],
+-        [2.11e-05, "void"],
+-        [2.16e-05, "void"],
+-        [2.21e-05, "void"],
+-        [2.22e-05, "valid"],
+-        [2.23e-05, "void"],
+-        [2.24e-05, "valid"],
+-        [2.25e-05, "void"],
+-        [2.29e-05, "void"],
+-        [2.33e-05, "void"],
+-        [2.34e-05, "valid"],
+-        [2.35e-05, "void"],
+-        [2.52e-05, "void"],
+-        [2.7e-05, "void"],
+-        [2.71e-05, "empty_refuted"],
+-        [2.73e-05, "empty_refuted"],
+-        [2.76e-05, "empty_refuted"],
+-        [2.77e-05, "void"],
+-        [2.78e-05, "void"],
+-        [2.79e-05, "empty_refuted"],
+-        [2.8e-05, "empty_refuted"],
+-        [2.82e-05, "empty_refuted"],
+-        [2.83e-05, "valid"]
+-      ],
+-      "window_wasm32": [
+-        [2e-05, "valid"],
+-        [2.01e-05, "void"],
+-        [2.03e-05, "void"],
+-        [2.05e-05, "void"],
+-        [2.06e-05, "valid"],
+-        [2.07e-05, "void"],
+-        [2.08e-05, "void"],
+-        [2.09e-05, "void"],
+-        [2.1e-05, "valid"],
+-        [2.11e-05, "void"],
+-        [2.16e-05, "void"],
+-        [2.21e-05, "void"],
+-        [2.22e-05, "valid"],
+-        [2.23e-05, "void"],
+-        [2.24e-05, "valid"],
+-        [2.25e-05, "void"],
+-        [2.29e-05, "void"],
+-        [2.33e-05, "void"],
+-        [2.34e-05, "void"],
+-        [2.35e-05, "void"],
+-        [2.52e-05, "void"],
+-        [2.7e-05, "void"],
+-        [2.71e-05, "empty_refuted"],
+-        [2.73e-05, "empty_refuted"],
+-        [2.76e-05, "empty_refuted"],
+-        [2.77e-05, "void"],
+-        [2.78e-05, "void"],
+-        [2.79e-05, "empty_refuted"],
+-        [2.8e-05, "empty_refuted"],
+-        [2.82e-05, "empty_refuted"],
+-        [2.83e-05, "valid"]
+-      ],
+-      "expected": "one valid solid at every distance of the window, its volume within the wall's swept area times d of the cut's at d = 0, as at the distances solidcore's own test holds on either side (1e-9 to 2e-5, 3e-5, 1e-4)",
+-      "blocks": "nothing of Spare Construct's yet: Construct's cuts reach solidcore's boolean only for a curved solid, and none of its cases puts a cut's seam this near an edge; a cut of a curved wall whose seam lands within 2.01e-5 to 2.82e-5 of a body's edge would be refused"
+     }
+   ],
+   "upstream": {
+diff --git a/projects/spare-construct/ARCHITECTURE.md b/projects/spare-construct/ARCHITECTURE.md
+index 4e4ebcb6d..f2bce2d1b 100644
+--- a/projects/spare-construct/ARCHITECTURE.md
++++ b/projects/spare-construct/ARCHITECTURE.md
+@@ -139,7 +139,6 @@ Only what changed is rebuilt, spread across every CPU core. Revit's regeneration
+ 
+ - Graph: incremental computation in the style of Salsa (the engine inside rust-analyzer): cached queries, revision numbers, and early cut-off when a recomputed value comes out unchanged.
+ - Solver: Newton or Levenberg-Marquardt on the constraint equations, with graph decomposition so independent clusters solve separately. Method to follow: FreeCAD's planegcs, studied and re-implemented, not copied, because it is LGPL.
+-- One pass at a time: on a server, a regeneration pass of a project (the shape keeper's after each edit, a read that catches up before it reads, a rebuild) takes the project's turn first and holds it to its end, so a second pass waits and then begins where the first ended, and nothing is built twice. Turns go in the order asked, passes of different projects never wait for each other, and a pass dropped part way gives its turn back. The store's retry stays as the guard. Not covered yet: an operator's verify or regenerate command, and two servers on one store, which meet only in the store (plan job 13.7). Note A114.
+ - Determinism: the solver starts from the current geometry with a fixed iteration order, so every machine reaches the same answer.
+ - Budget: a local edit (move a door) re-solves and redraws within one frame (16 ms). A global edit (level height) shows progress and can be cancelled.
+ 
+diff --git a/projects/spare-construct/STATUS.md b/projects/spare-construct/STATUS.md
+index 0fa0978d4..fa0a6f245 100644
+--- a/projects/spare-construct/STATUS.md
++++ b/projects/spare-construct/STATUS.md
+@@ -3,7 +3,6 @@
+ **Stage: Mapping, with the first code built.** The map is [ARCHITECTURE.md](ARCHITECTURE.md), 23 sections at high and low level, with its 21 open decisions and their status in a table near the end. The server and the browser page already run. See the [README](README.md) for what a person can do today.
+ 
+ - **What is built.** A test server on the shared kit crates, with TiKV as the database. A browser page where people sign in, pick a hub and project, see a plan and a 3D view, draw walls, place doors, edit together live, and share, bridge and take in packages. Everything else in the page says it is not connected yet. See [server/README.md](server/README.md) and [app/README.md](app/README.md).
+-- **One regeneration pass per project.** A server runs one regeneration pass of a project at a time: the shape keeper's, a read's catch-up and a rebuild each take the project's turn first, so nothing is built twice. Not covered yet: an operator's verify or regenerate command, and two servers on one store, whose passes meet only in the store (plan job 13.7). See [the note](notes/A114-one-regeneration-pass-per-project.md).
+ - **Acceptance checklist.** Six checks on the whole stack, in [server/README.md](server/README.md). The README records all six passing, last run on 31 October 2026.
+ - **Crates.** Real: `construct-model`, `construct-regen`, `construct-shapes`, `construct-api`, `construct-cli`, `construct-wasm`, `construct-transport`. Short placeholders with no code yet: `construct-elements`, `construct-families`, `construct-clash`, `construct-interop`, `construct-solver`, `construct-versions`, `construct-views`.
+ - **Geometry today.** One trait (`Geometry` in `construct-model`), answered by a stand-in that makes boxes: walls, doors and blocks only. The kernel's interface, with solidcore behind it, is being joined to that trait now.
+diff --git a/projects/spare-construct/notes/A114-one-regeneration-pass-per-project.md b/projects/spare-construct/notes/A114-one-regeneration-pass-per-project.md
+deleted file mode 100644
+index 594478a82..000000000
+--- a/projects/spare-construct/notes/A114-one-regeneration-pass-per-project.md
++++ /dev/null
+@@ -1,28 +0,0 @@
+-# A114: One regeneration pass of a project at a time
+-
+-**Status, 2 December 2026:** Built (piece A114, pull request 1458, job 13.7b of the plan). The code is `turns.rs` in `construct-regen`, used by the regenerator; its header says the same in the code's own words.
+-
+-## The question
+-
+-A server regenerates a project from two places: its shape keeper, after each entry of the log, and every read that must see the log regenerated first (a view, a sheet, dimensions, a plan, a section, a package, an export). Both step from the project's one cursor and write the same rows. Run at once, they built the same entries twice, and in the store one of them lost at the cursor and began again. On the real store their commits could also meet each other's locks, which the store waits out (the retry of issue 1376).
+-
+-## The decisions
+-
+-- **One turn per project.** A pass takes its project's turn before its first step and holds it to its last. This covers a shape keeper's pass, a read's catch-up and a rebuild. A second pass waits for the one running, then begins where it ended and finds built what it built: nothing is built twice, and what a read reads is what it read before, only built by whichever pass came first.
+-- **In the order asked.** Turns are handed out in the order they were asked for, so a read is never passed over by later ones.
+-- **Projects do not wait for each other.** A pass of one project never waits for a pass of another.
+-- **A pass that goes away gives its turn back.** A read whose page went away part way gives the turn back, and one dropped while it waits stops waiting. A project is held only while a pass of it runs or waits; once none is left nothing is kept for it.
+-- **The store's retry stays.** It is the guard for what this does not cover (below), not something this replaces.
+-- **A pass is still bounded.** A store that keeps refusing its commits ends a pass after the regenerator's tries, and edits that keep coming end it at the head it first found. What must know the log is regenerated passes again until it is, or says where it stopped.
+-
+-## What it does not cover yet
+-
+-The turns live in one regenerator, in one process. They are not shared with:
+-
+-- **An operator's verify or regenerate command** run against a live store: it has a regenerator of its own, so its pass and a server's meet only in the store.
+-- **Two servers on one store.** Each has its own regenerator, so their passes meet only in the store too. The cursor lets one win and the others start again from where it stopped, as before. Making sure two servers never write one project at all is the plan's job 13.7 (one server per project), which is not built; this piece is job 13.7b.
+-
+-## How it is tested
+-
+-- `construct-regen` (`tests/one_pass.rs`): with a pass held at its commit, a read waits for the shape keeper's pass and builds nothing again, and the keeper's pass waits for a read's and begins where it ended; a rebuild waits for the running pass; a pass of another project does not wait; a pass the store keeps refusing gives up and gives its turn back. Unit tests in `turns.rs` cover waiting, order, two projects, and nothing held once every pass has gone.
+-- The server (`tests/one_pass.rs`): a view read made while the keeper's pass over a moved door is held waits for it, lands no pass of its own, and shows what a read made afterwards shows.
+diff --git a/projects/spare-construct/server/Cargo.lock b/projects/spare-construct/server/Cargo.lock
+index 34b479223..afd652fe1 100644
+--- a/projects/spare-construct/server/Cargo.lock
++++ b/projects/spare-construct/server/Cargo.lock
+@@ -4553,7 +4553,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore"
+ version = "1.0.1"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "serde",
+  "spade",
+@@ -4563,7 +4563,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-convert"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "solidcore",
+  "solidcore-record",
+@@ -4572,7 +4572,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-record"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -4582,7 +4582,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-tess"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "rayon",
+  "serde",
+diff --git a/projects/spare-construct/server/shapes-kernel/Cargo.lock b/projects/spare-construct/server/shapes-kernel/Cargo.lock
+index 51ed61d2c..29d1762a2 100644
+--- a/projects/spare-construct/server/shapes-kernel/Cargo.lock
++++ b/projects/spare-construct/server/shapes-kernel/Cargo.lock
+@@ -1297,7 +1297,7 @@ checksum = "d0d5d4b1981b8bbbb7aed204cae5726d683d5d6ac7e74ec54122ea28f315e7c8"
+ [[package]]
+ name = "solidcore"
+ version = "1.0.1"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "serde",
+  "spade",
+@@ -1307,7 +1307,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-convert"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "solidcore",
+  "solidcore-record",
+@@ -1316,7 +1316,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-record"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -1326,7 +1326,7 @@ dependencies = [
+ [[package]]
+ name = "solidcore-tess"
+ version = "0.1.0"
+-source = "git+https://github.com/spareware-co-op/solidcore?rev=3d0121e9b7226b4e21c155d9d5d75572168618d9#3d0121e9b7226b4e21c155d9d5d75572168618d9"
++source = "git+https://github.com/spareware-co-op/solidcore?rev=92e610edfa458e7cf63e9cb9609c3a459607f461#92e610edfa458e7cf63e9cb9609c3a459607f461"
+ dependencies = [
+  "rayon",
+  "serde",
