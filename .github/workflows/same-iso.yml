@@ -1,0 +1,58 @@
+# Scratch: the two solidcore-ops tests that fail on every leg with the maths through libm merged
+# with the seam cut fix, run at libm alone (update/same-maths) and at the base, with and without
+# the C library's FMA variants; never merged, the branch is deleted after.
+name: same maths isolate
+on:
+  push:
+    branches: ['probe/same-maths-iso*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "2"
+jobs:
+  iso:
+    name: ${{ matrix.at.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        at:
+          - {name: libm, sha: 191b3f44c0df46dd0caa225c17d0f09ae6376228}
+          - {name: base, sha: 3d0121e9b7226b4e21c155d9d5d75572168618d9}
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          grep -m1 'model name' /proc/cpuinfo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.at.sha }}
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Build
+        run: cargo nextest run -p solidcore-ops --test boolean --test ops --cargo-profile goldens --no-run
+      - name: Run, FMA variants as the processor gives them, then masked
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          git log -1 --format='%H %s'
+          f='test(=an_insert_whose_top_is_tangent_to_the_floor_at_a_corner_round_joins_its_bin) | test(=controlled_sweep::opposite_axial_twists_cut_a_profile_touching_the_cylinder)'
+          echo "== fma"
+          cargo nextest run -p solidcore-ops --test boolean --test ops --cargo-profile goldens --no-fail-fast -E "$f" 2>&1 | tee fma.txt | grep -E 'PASS|FAIL|Summary|panicked|Error|Status'
+          echo "== masked"
+          GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA cargo nextest run -p solidcore-ops --test boolean --test ops --cargo-profile goldens --no-fail-fast -E "$f" 2>&1 | tee masked.txt | grep -E 'PASS|FAIL|Summary|panicked|Error|Status'
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iso-${{ matrix.at.name }}
+          path: '*.txt'
