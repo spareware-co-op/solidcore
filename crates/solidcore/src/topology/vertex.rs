@@ -26,6 +26,7 @@
 //! | [`are_edges_tangent`]                       | `SmVertex::AreEdgesTangent`                      |
 //! | [`is_topological_vertex`], [`is_on_pole`]   | `SmVertex::IsTopologicalVertex`, `IsOnPole`      |
 //! | [`is_on_face_seam`], [`ends_seam_edge`], [`seam_edge`], [`is_seam_edge`] | none (not upstream, below) |
+//! | [`inside_face`], [`seam_role`], [`SeamRole`] | none (not upstream: a pole or a seam's end of a face, below) |
 //! | [`is_wire_vertex`], [`is_lamina_vertex`]    | `SmVertex::IsWireVertex`, `IsLaminaVertex`       |
 //! | [`is_shell_vertex`], [`is_loop_vertex`]     | `SmVertex::IsShellVertex`, `IsLoopVertex`        |
 //! | [`max_up_dim_gap_3d`], [`max_gap_3d`], [`VertexGap`], [`HeldGap`] | `SmVertex::GetMaxUpDimGap3d`, `GetMaxGap3d` (the `SmGap*` results) |
@@ -644,6 +645,40 @@ pub fn inside_face(b: &Brep, v: VertexId, face: FaceId) -> Result<bool> {
         }
     }
     Ok(true)
+}
+
+/// Not upstream: what a vertex is to the seams of a face ([`seam_role`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SeamRole {
+    /// No edge of the vertex is a seam of the face.
+    Off,
+    /// Every edge of the vertex is a seam of the face ([`inside_face`]): the vertex bounds no
+    /// material, and a curve meets it only within the curve's own reach.
+    Pole,
+    /// Fork (spareware-co-op/solidcore): a seam of the face ends at the vertex on an edge that
+    /// is no seam of it, a boundary of material. The vertex bounds material, and a point is on
+    /// it by the coincidence rule: within the larger of the two tolerances, not their sum
+    /// (docs/booleans.md, "Seams and poles").
+    End,
+}
+
+/// Not upstream: what the vertex is to the seams of `face`: a pole ([`inside_face`]), the end
+/// of a seam of `face` ([`crate::topology::edge::face_on_both_sides`]) on a boundary of
+/// material, or neither.
+///
+/// # Errors
+///
+/// Those of [`inside_face`].
+pub fn seam_role(b: &Brep, v: VertexId, face: FaceId) -> Result<SeamRole> {
+    if inside_face(b, v, face)? {
+        return Ok(SeamRole::Pole);
+    }
+    for e in edges(b, v, None)? {
+        if crate::topology::edge::face_on_both_sides(b, e, face)? {
+            return Ok(SeamRole::End);
+        }
+    }
+    Ok(SeamRole::Off)
 }
 
 /// `GetCommonEdges`: the edges of [`edges`] (on `face` when given) that join this

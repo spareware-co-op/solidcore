@@ -78,7 +78,8 @@ use crate::geom::solution_array::{
     ObjectKind, Solution, SolutionArray, SolutionObject, SolutionType,
 };
 use crate::geom::tol::{
-    map_to_1d_on_curve, xsect_tol3d, xsect_tol_3d_from_zones, ANG_TOL_DEG, USE_DEFAULT,
+    coincidence_tol_3d, map_to_1d_on_curve, xsect_tol3d, xsect_tol_3d_from_zones, ANG_TOL_DEG,
+    USE_DEFAULT,
 };
 use crate::intersect::point_class::{
     object_zone_tol_3d, periodic_trim_witness, ClassGeometry, ClassObject, ClassObjectKind,
@@ -90,6 +91,7 @@ use crate::nurbs::b_spline_curve::BoundingBoxRequest;
 use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::nurbs::math::NOW;
 use crate::surface::surface::{Surface, SurfaceKind};
+use crate::topology::vertex::SeamRole;
 use crate::topology::Brep;
 use crate::EntityRef;
 
@@ -509,16 +511,17 @@ fn vertex_big_gap_tolerance<O: Copy>(
     Ok(if gap > tolerance { gap } else { tolerance })
 }
 
-/// Not upstream: whether `vertex` is a pole of `face`, the face around it on every side
-/// ([`crate::topology::vertex::inside_face`]); `false` where the adapter resolves either
-/// to no topology or the two lie in different B-reps.
-fn pole_of_face<O: ClassObject>(
+/// Not upstream: what `vertex` is to the seams of `face`: a pole, the face around it on every
+/// side, an end of a seam on a boundary of material, or neither
+/// ([`crate::topology::vertex::seam_role`]); [`SeamRole::Off`] where the adapter resolves
+/// either to no topology or the two lie in different B-reps.
+fn seam_role_of_face<O: ClassObject>(
     geometry: &impl ClassGeometry<O>,
     vertex: O,
     face: Option<O>,
-) -> Result<bool> {
+) -> Result<SeamRole> {
     let Some(face) = face else {
-        return Ok(false);
+        return Ok(SeamRole::Off);
     };
     match (
         geometry.topology_entity(vertex),
@@ -527,9 +530,9 @@ fn pole_of_face<O: ClassObject>(
         (Some((b, EntityRef::Vertex(v))), Some((fb, EntityRef::Face(f))))
             if std::ptr::eq(b, fb) =>
         {
-            crate::topology::vertex::inside_face(b, v, f)
+            crate::topology::vertex::seam_role(b, v, f)
         }
-        _ => Ok(false),
+        _ => Ok(SeamRole::Off),
     }
 }
 
@@ -930,24 +933,34 @@ impl<O: ClassObject> CurveClassification<O> {
             // whether a contact is held to the curve's region: at a pole, for every curve
             // but the face's own seam curve (checked as upstream does)
             let mut regional = false;
-            // (#18705) on a face known to have no seam no vertex is a pole
-            let pole = if self.face_known_seam_free() {
-                false
+            // (#18705) on a face known to have no seam no vertex is a pole or ends a seam
+            let role = if self.face_known_seam_free() {
+                SeamRole::Off
             } else {
                 k.work_counters.add_seam_test();
-                pole_of_face(geometry, vertex, self.face())?
+                seam_role_of_face(geometry, vertex, self.face())?
             };
-            let tolerance = if pole {
-                let working = match &wrapped {
-                    Some(lifted) => lifted,
-                    None => self.curve_geometry(geometry)?,
-                };
-                let reach = self.source_reach_in(k, geometry, working)?;
-                self.set_source_reach(reach);
-                regional = reach.has_region();
-                reach.contact_tolerance(xsect_tol3d(k, source_zone), summed)
-            } else {
-                summed
+            let pole = matches!(role, SeamRole::Pole);
+            let tolerance = match role {
+                SeamRole::Pole => {
+                    let working = match &wrapped {
+                        Some(lifted) => lifted,
+                        None => self.curve_geometry(geometry)?,
+                    };
+                    let reach = self.source_reach_in(k, geometry, working)?;
+                    self.set_source_reach(reach);
+                    regional = reach.has_region();
+                    reach.contact_tolerance(xsect_tol3d(k, source_zone), summed)
+                }
+                // Fork (spareware-co-op/solidcore): the vertex where a seam of the face ends
+                // on a boundary of material is met by the coincidence rule (the larger of the
+                // two tolerances), as the seam stretch of `edge_solutions` (p9.rs) and the
+                // proto vertices meet it, not within the sum. Within the sum, a cut's seam end
+                // 1.42e-5 to 2e-5 from each of two faces of a bar, and 2.01e-5 to 2.83e-5 from
+                // the edge they share, was on the curves of both faces and off that edge, and
+                // the cut came out void (docs/booleans.md, "Seams and poles").
+                SeamRole::End => coincidence_tol_3d(k, source_zone, vertex_zone),
+                SeamRole::Off => summed,
             };
             // The curve may carry a larger approximation allowance than its body.
             // Using that allowance alone captures a nearby corner and splits the

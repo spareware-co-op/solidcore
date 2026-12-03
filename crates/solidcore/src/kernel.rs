@@ -623,8 +623,10 @@ impl WorkCounters {
     /// Edges and vertices of a face asked whether they are a seam or a pole of it while a
     /// face intersection classifies its curves on the face (docs/booleans.md, "Seams and
     /// poles"): each edge [`crate::topology::edge::face_on_both_sides`] is asked about and
-    /// each vertex [`crate::topology::vertex::inside_face`] is asked about, for a curve's
-    /// boundary edges and vertices, its reach and the face's own seam. A face without a
+    /// each vertex [`crate::topology::vertex::inside_face`] or
+    /// [`crate::topology::vertex::seam_role`] is asked about, for a curve's boundary edges
+    /// and vertices, the vertex a run along an edge ends on, its reach and the face's own
+    /// seam. A face without a
     /// seam has no pole either, so once its edges are found to hold none, its curves skip
     /// both questions until the B-rep changes. Not the fork's (#18705).
     #[must_use]
