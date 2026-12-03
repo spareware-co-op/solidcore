@@ -1,0 +1,121 @@
+# Scratch checks of update/same-maths with the seam cut fix merged under it
+# (spareware-co-op/spareware#1481 and #1478) on hosted runners; never merged, the branch is
+# deleted after. HEAD~1 is the merge. Each part runs on three legs: Linux x86-64 as it is, the same
+# with the C library's fused multiply-add variants masked for the test runs, and Linux arm64. The
+# goldens part also blesses every unit afterwards and uploads what moved, to show whether any
+# stored answer moves under the new maths at all.
+name: same maths check
+on:
+  push:
+    branches: ['probe/same-maths-check*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+jobs:
+  tests:
+    name: ${{ matrix.part }} (${{ matrix.leg.name }})
+    runs-on: ${{ matrix.leg.os }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [solidcore, solidcore-ops, rig, goldens]
+        leg:
+          - name: fma
+            os: ubuntu-24.04
+            tunables: ""
+          - name: masked
+            os: ubuntu-24.04
+            tunables: glibc.cpu.hwcaps=-AVX2,-FMA
+          - name: arm64
+            os: ubuntu-24.04-arm
+            tunables: ""
+    env:
+      SOLIDCORE_REQUIRE_UPSTREAM: "1"
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          free -g
+          df -h /
+          grep -m1 -E 'model name|^CPU part' /proc/cpuinfo || true
+      - uses: actions/checkout@v4
+      - name: Upstream sources for the workspace tests
+        uses: ./.github/actions/upstream
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        if: matrix.part == 'solidcore' || matrix.part == 'solidcore-ops'
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: The C library's FMA variants are masked on the masked leg
+        if: matrix.leg.tunables != ''
+        shell: bash
+        env:
+          TUNABLES: ${{ matrix.leg.tunables }}
+        run: |
+          set -euo pipefail
+          plain=$(/lib64/ld-linux-x86-64.so.2 --list-diagnostics | grep '^dl_hwcaps_subdirs_active=')
+          masked=$(GLIBC_TUNABLES="$TUNABLES" /lib64/ld-linux-x86-64.so.2 --list-diagnostics | grep '^dl_hwcaps_subdirs_active=')
+          echo "Without the setting: $plain; with it: $masked"
+          grep -qw fma /proc/cpuinfo
+          test "$plain" != "$masked"
+      - name: Build (goldens profile)
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.part }}" in
+            solidcore|solidcore-ops) cargo nextest run -p ${{ matrix.part }} --cargo-profile goldens --no-run ;;
+            rig) cargo test --profile goldens -p solidcore-ops --test kernel_cases --no-run ;;
+            goldens) cargo build --profile goldens -p goldens ;;
+          esac
+      - name: Run
+        shell: bash
+        env:
+          GLIBC_TUNABLES: ${{ matrix.leg.tunables }}
+          KERNEL_CASES_JOBS: "4"
+        run: |
+          set -euo pipefail
+          case "${{ matrix.part }}" in
+            solidcore|solidcore-ops)
+              cargo nextest run -p ${{ matrix.part }} --cargo-profile goldens --no-fail-fast 2>&1 | tee out.txt
+              cargo test -p ${{ matrix.part }} --profile goldens --doc 2>&1 | tee -a out.txt | tail -5 ;;
+            rig)
+              cd crates/solidcore-ops
+              cargo test --profile goldens --test kernel_cases -- --ignored --nocapture 2>&1 | tee ../../out.txt | tail -30 ;;
+            goldens)
+              bin/goldens/goldens --all --goldens --jobs 0 --no-report 2>&1 | tee out.txt | tail -30 ;;
+          esac
+      - name: Bless every unit and show what moved
+        if: always() && matrix.part == 'goldens'
+        shell: bash
+        env:
+          GLIBC_TUNABLES: ${{ matrix.leg.tunables }}
+        run: |
+          set -uo pipefail
+          bin/goldens/goldens --all --bless --jobs 0 --no-report > bless.txt 2>&1
+          echo "bless exit $?"
+          tail -5 bless.txt
+          git status --short | head -50
+          git diff --stat | tail -40
+          git diff > moved.diff
+          git status --short --untracked-files=all > moved-files.txt
+      - name: Memory at the end
+        if: always()
+        run: free -g
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.part }}-${{ matrix.leg.name }}
+          path: |
+            out.txt
+            bless.txt
+            moved.diff
+            moved-files.txt
+          if-no-files-found: ignore
