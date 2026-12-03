@@ -1,0 +1,124 @@
+# Scratch checks of the seam cut fix (spareware-co-op/spareware#1478) on hosted runners; never
+# merged, the branch is deleted after. HEAD~1 is the fix, BASE its parent. Round 2: lint and the
+# points passed in round 1 on the same fix. Round 1's tests job built every test binary of both
+# crates at once in the goldens profile and the runner was stopped twice while compiling (out of
+# memory): here the tests run in four jobs, two build jobs each, with swap. Round 1's mutants
+# tested nothing (the baseline ran solidcore's tests, which hold no `boolean` target, and the step
+# ended `|| true`): here the baseline is skipped (cargo-mutants runs a baseline on the mutated
+# package's own tests whatever --test-package says), and the job fails unless every mutant was
+# tested and none was missed or timed out.
+name: seam check
+on:
+  push:
+    branches: ['probe/seam-cut-check*']
+permissions:
+  contents: read
+env:
+  BASE: 3d0121e9b7226b4e21c155d9d5d75572168618d9
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [solidcore, solidcore-ops, rig, goldens]
+    env:
+      SOLIDCORE_REQUIRE_UPSTREAM: "1"
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          free -g
+          df -h /
+      - uses: actions/checkout@v4
+      - name: Upstream sources for the workspace tests
+        uses: ./.github/actions/upstream
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        if: matrix.part == 'solidcore' || matrix.part == 'solidcore-ops'
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Tests and doctests (goldens profile)
+        if: matrix.part == 'solidcore' || matrix.part == 'solidcore-ops'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo nextest run -p ${{ matrix.part }} --cargo-profile goldens --no-fail-fast 2>&1 | tee out.txt
+          cargo test -p ${{ matrix.part }} --profile goldens --doc 2>&1 | tee -a out.txt | tail -5
+      - name: Kernel rig
+        if: matrix.part == 'rig'
+        shell: bash
+        env:
+          KERNEL_CASES_JOBS: "4"
+        run: |
+          set -euo pipefail
+          cd crates/solidcore-ops
+          cargo test --profile goldens --test kernel_cases -- --ignored --nocapture 2>&1 | tee ../../out.txt | tail -30
+      - name: Goldens
+        if: matrix.part == 'goldens'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --profile goldens -p goldens
+          bin/goldens/goldens --all --goldens --jobs 0 --no-report 2>&1 | tee out.txt | tail -30
+      - name: Memory at the end
+        if: always()
+        run: free -g
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tests-${{ matrix.part }}
+          path: out.txt
+
+  mutants:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      CARGO_INCREMENTAL: 1
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants@27.1.0
+      - name: Mutants on the fix's diff, judged by solidcore-ops' seam tests
+        shell: bash
+        run: |
+          set -uo pipefail
+          git diff "$BASE" HEAD~1 > /tmp/fix.diff
+          git checkout -q HEAD~1 -- .
+          cargo mutants --in-diff /tmp/fix.diff -p solidcore --test-package solidcore-ops \
+            --baseline skip --timeout 1200 --build-timeout 2400 \
+            --shard ${{ matrix.shard }}/4 --no-shuffle -o /tmp/mut \
+            -- --test boolean -- seam 2>&1 | tail -60
+          cp -r /tmp/mut/mutants.out mutants.out
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("mutants.out/outcomes.json"))
+          print({k: d[k] for k in ("total_mutants", "caught", "missed", "timeout", "unviable", "success")})
+          for o in d["outcomes"]:
+              print(o.get("summary"), json.dumps(o.get("scenario"))[:200])
+          tested = d["caught"] + d["missed"] + d["timeout"] + d["unviable"]
+          ok = d["total_mutants"] > 0 and tested == d["total_mutants"] and d["missed"] == 0 and d["timeout"] == 0
+          sys.exit(0 if ok else 1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: mutants.out
