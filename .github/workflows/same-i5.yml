@@ -1,0 +1,57 @@
+# Scratch: read probe i5 (never merged; the branch is deleted after). The collars union at the final
+# commit with the join of a point to a range and without it (PROBE_NOJOIN): every curve/curve solve
+# near the two joins printed after each of its last passes, and the union's failure code.
+name: same maths read i5
+on:
+  push:
+    branches: ['probe/same-maths-i5*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  FINAL: 81336090d27891d8ad8bcdc2740ed453226d65da
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.FINAL }}
+      - uses: actions/checkout@v4
+        with:
+          path: probe-src
+      - name: Put the probe in
+        run: |
+          cp probe-src/probe/p8.rs crates/solidcore/src/curve/curve/p8.rs
+          cat probe-src/probe/collars_probe.rs >> crates/solidcore-ops/tests/boolean.rs
+          git status --short
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: cargo test --profile goldens -p solidcore-ops --test boolean --no-run
+      - name: Probe
+        shell: bash
+        run: |
+          set +e -o pipefail
+          cargo test --profile goldens -p solidcore-ops --test boolean zz_probe_collars -- --nocapture --exact > collars-join.txt 2>&1
+          echo "exit $?"
+          PROBE_NOJOIN=1 cargo test --profile goldens -p solidcore-ops --test boolean zz_probe_collars -- --nocapture --exact > collars-nojoin.txt 2>&1
+          echo "exit $?"
+          grep -c PROBE5 collars-join.txt collars-nojoin.txt
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i5
+          path: |
+            collars-join.txt
+            collars-nojoin.txt
