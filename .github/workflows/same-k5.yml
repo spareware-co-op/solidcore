@@ -72,7 +72,7 @@ jobs:
           cp probe-src/zz/blessed.tsv crates/goldens/blessings/same-maths-through-libm.tsv
           sha256sum -c --quiet probe-src/zz/l2.sha256
           git add crates/goldens/expected crates/goldens/blessings
-          test "$(git status --short --untracked-files=no -- crates/goldens | wc -l)" = 69
+          test "$(git status --short --untracked-files=no -- crates/goldens | wc -l)" = 68
           git commit -q -F probe-src/zz/msg-l2.txt
           git show --stat --format='%H %s' HEAD | tail -3
           git diff --numstat HEAD~2 | awk '{a += $1; d += $2} END {print "lines added " a ", removed " d}'
