@@ -1,0 +1,96 @@
+# Scratch: checks of the fork's fault fixes on fix/same-maths-faults (FIX): the proto
+# topology unit tests, the new test against the old code, the controlled sweep's 343.8
+# degree cut with the maths through libm, and mutants of the diff from BASE; never merged,
+# the branch is deleted after.
+name: same maths fix check
+on:
+  push:
+    branches: ['probe/same-maths-f*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  FIX: d0855929789f8308015987af5a7c64c424be8344
+  BASE: 32de473f2afc6162b0dbf482b589c9cc0241d793
+  OLD_FILES: crates/solidcore/src/topology/proto_topology/p3.rs
+  NEW_TESTS: test(=topology::proto_topology::p2::tests::edge_definition_split_trims_its_curves_to_one_interval)
+  UNIT_TESTS: test(/proto_topology::/)
+  OPS_TESTS: test(=controlled_sweep::opposite_axial_twists_cut_a_profile_touching_the_cylinder)
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.FIX }}
+          fetch-depth: 0
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy of the changed crate
+        run: cargo clippy -p solidcore --all-targets -- -D warnings
+      - name: Unit tests of the changed code
+        run: cargo nextest run -p solidcore --lib --no-fail-fast -E "$UNIT_TESTS"
+      - name: The new tests against the old code
+        shell: bash
+        run: |
+          git checkout "$BASE" -- $OLD_FILES
+          git status --short
+          set +e
+          cargo nextest run -p solidcore --lib --no-fail-fast -E "$NEW_TESTS" > old.txt 2>&1
+          rc=$?
+          set -e
+          grep -E 'PASS|FAIL|panicked|assertion|against' old.txt | cut -c1-300 | head -40
+          git checkout "$FIX" -- $OLD_FILES
+          if [ "$rc" -eq 0 ]; then echo "UNEXPECTED: the new tests pass on the old code"; exit 1; fi
+          echo "the new tests fail on the old code, as they should"
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.FIX }}
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: The ops tests the fixes are for
+        env:
+          CARGO_BUILD_JOBS: "3"
+          CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+        run: cargo nextest run -p solidcore-ops --test ops --cargo-profile goldens --no-fail-fast -E "$OPS_TESTS"
+  mutants:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.FIX }}
+          fetch-depth: 0
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: cargo-mutants (MIT)
+        run: cargo install --locked cargo-mutants --version 27.1.0
+      - name: Mutants of the diff
+        shell: bash
+        run: |
+          git diff "$BASE" "$FIX" -- crates/solidcore/src > pr.diff
+          cargo mutants --in-diff pr.diff -p solidcore --list
+          cargo mutants --in-diff pr.diff -p solidcore --in-place --no-shuffle -- --lib -- proto_topology::
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutants
+          path: mutants.out
