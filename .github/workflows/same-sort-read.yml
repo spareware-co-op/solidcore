@@ -1,0 +1,41 @@
+# Scratch: the goldens sort run's artifacts (RUN) sorted case by case with sort.py against
+# the stored goldens of the C library's commit (CLIB); never merged, the branch is deleted
+# after.
+name: same maths goldens sort read
+on:
+  push:
+    branches: ['probe/same-maths-s*']
+permissions:
+  contents: read
+  actions: read
+env:
+  RUN: "47269871299"
+  CLIB: 92e610edfa458e7cf63e9cb9609c3a459607f461
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: probe-src
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CLIB }}
+          path: clib
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+          path: art
+      - name: Sort
+        run: |
+          ls art art/*/ | head -40
+          python3 probe-src/probe/sort.py art clib/crates/goldens/expected out
+          echo "== not 1 ulp"
+          grep -v -P '\tb-1ULP\t' out/sort.tsv | cut -c1-400 | head -300
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sort-read
+          path: out
