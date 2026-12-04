@@ -1,7 +1,6 @@
-# Scratch: probes of the insert union's witness, the five solidcore tests the maths through
-# libm moves and every libm call whose bits differ from the C library's, at the libm merge
-# and, for comparison, at the seam fix on the C library's maths; never merged, the branch
-# is deleted after.
+# Scratch: the insert union's curve/curve intersections of the bin's corner round with the
+# insert's top round, stage by stage, at the libm merge and, for comparison, at the seam fix
+# on the C library's maths; never merged, the branch is deleted after.
 name: same maths probe
 on:
   push:
@@ -47,7 +46,7 @@ jobs:
           cp probe-src/probe/boolean_topology_intersector_curved_strip.rs src/crates/solidcore/src/boolean/topology_intersector/curved_strip.rs
           cp probe-src/probe/intersect_curve_class_witness.rs src/crates/solidcore/src/intersect/curve_class/witness.rs
           cp probe-src/probe/intersect_curve_class_p9.rs src/crates/solidcore/src/intersect/curve_class/p9.rs
-          if [ "${{ matrix.at.name }}" = libm ]; then cp probe-src/probe/det.rs src/crates/solidcore/src/math/det.rs; fi
+          cp probe-src/probe/curve_curve_p8.rs src/crates/solidcore/src/curve/curve/p8.rs
           cat probe-src/probe/boolean_probe.rs >> src/crates/solidcore-ops/tests/boolean.rs
           cd src && git status --short && git log -1 --format='%H %s'
       - working-directory: src
@@ -57,21 +56,15 @@ jobs:
           tool: cargo-nextest@0.9.150
       - name: Build
         working-directory: src
-        run: |
-          cargo nextest run -p solidcore --lib --test blend --test topology --cargo-profile goldens --no-run
-          cargo nextest run -p solidcore-ops --test boolean --cargo-profile goldens --no-run
+        run: cargo nextest run -p solidcore-ops --test boolean --cargo-profile goldens --no-run
       - name: Run the probes
         working-directory: src
         shell: bash
         run: |
           set +e -uo pipefail
           export SC_PROBE=1
-          f='test(=boolean::topology_intersector::curved_strip::tests::the_strip_drop_keeps_the_curve_when_a_check_refuses) | test(=fork_eb883ad_keep_features::cones_keep_their_pinned_volumes) | test(=fork_eb883ad_keep_features::cylinders_keep_their_pinned_volumes) | test(=issue_2365_nxn_setback_corners::every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds) | test(=issue_17985_projected_arc_vertex_tolerance::the_projected_arcs_end_vertex_covers_its_gap)'
-          cargo nextest run -p solidcore --lib --test blend --test topology --cargo-profile goldens --no-fail-fast --no-capture -E "$f" > ../probe-tests.txt 2>&1
           cargo nextest run -p solidcore-ops --test boolean --cargo-profile goldens --no-fail-fast --no-capture -E 'test(=zz_probe_insert)' > ../probe.txt 2>&1
-          grep -E 'PROBE-(W|STRIP)|PASS|FAIL|panicked' ../probe.txt | cut -c1-400 | head -200
-          grep -E 'START|PASS|FAIL|panicked|PROBE-STRIP' ../probe-tests.txt | cut -c1-300 | head -200
-          grep -c PROBE-DET ../probe-tests.txt
+          grep -E 'PROBE-(CCI|W)|PASS|FAIL|panicked' ../probe.txt | cut -c1-400 | head -400
           true
       - uses: actions/upload-artifact@v4
         if: always()
