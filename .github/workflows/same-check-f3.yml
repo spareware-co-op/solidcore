@@ -1,0 +1,121 @@
+# Scratch: checks of the fork's fault 1 (curve/curve points on a range's stretch) and
+# UpdateEdges fixes on fix/same-maths-faults (FIX): fmt, clippy, the touched modules' unit
+# tests, the new tests against the old code, the insert union and the 343.8 degree sweep
+# with the maths through libm, and mutants of the diff from BASE; never merged, the branch
+# is deleted after.
+name: same maths fix check 3
+on:
+  push:
+    branches: ['probe/same-maths-f3']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  FIX: 3a6afc59bf9d446ecce79a99d8e2d48ddf66fe77
+  BASE: d0855929789f8308015987af5a7c64c424be8344
+  P8: crates/solidcore/src/curve/curve/p8.rs
+  P2: crates/solidcore/src/topology/proto_topology/p2.rs
+  P3: crates/solidcore/src/topology/proto_topology/p3.rs
+  UNIT_TESTS: test(/curve::curve::/) | test(/proto_topology::/)
+  UE_TEST: test(=topology::proto_topology::p2::tests::update_edges_trims_a_definitions_curves_to_one_interval)
+  INSERT: test(=an_insert_whose_top_is_tangent_to_the_floor_at_a_corner_round_joins_its_bin)
+  SWEEP: test(=opposite_axial_twists_cut_a_profile_touching_the_cylinder)
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The probe commit is FIX plus this file and the scratch copy
+        run: git diff --stat "$FIX" HEAD
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy of the changed crate
+        run: cargo clippy -p solidcore --all-targets -- -D warnings
+      - name: Unit tests of the changed modules
+        run: cargo nextest run -p solidcore --lib --no-fail-fast -E "$UNIT_TESTS"
+      - name: The UpdateEdges test against the old trims
+        shell: bash
+        run: |
+          cp scratch/p2.old-with-test.rs "$P2"
+          git checkout "$BASE" -- "$P3"
+          git status --short
+          set +e
+          cargo nextest run -p solidcore --lib --no-fail-fast -E "$UE_TEST" > old.txt 2>&1
+          rc=$?
+          set -e
+          grep -E 'PASS|FAIL|panicked|left|right|error' old.txt | cut -c1-300 | head -40
+          git checkout "$FIX" -- "$P2" "$P3"
+          if [ "$rc" -eq 0 ]; then echo "UNEXPECTED: the new test passes on the old trims"; exit 1; fi
+          grep -q 'FAIL .*update_edges_trims_a_definitions_curves_to_one_interval' old.txt || { echo "UNEXPECTED: no test failure (did it build?)"; exit 1; }
+          echo "the new test fails on the old trims, as it should"
+  ops:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: The insert union and the sweep cut, and the curve crossings tests
+        env:
+          CARGO_BUILD_JOBS: "3"
+          CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+        run: |
+          cargo nextest run -p solidcore-ops --test boolean --test controlled_sweep --test curve_crossings --cargo-profile goldens --no-fail-fast -E "$INSERT | $SWEEP | binary(curve_crossings)"
+      - name: The insert union against the old intersector
+        shell: bash
+        env:
+          CARGO_BUILD_JOBS: "3"
+          CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+        run: |
+          git checkout "$BASE" -- "$P8"
+          git status --short
+          set +e
+          cargo nextest run -p solidcore-ops --test boolean --cargo-profile goldens --no-fail-fast -E "$INSERT" > old.txt 2>&1
+          rc=$?
+          set -e
+          grep -E 'PASS|FAIL|panicked|Status|error' old.txt | cut -c1-300 | head -40
+          git checkout "$FIX" -- "$P8"
+          if [ "$rc" -eq 0 ]; then echo "UNEXPECTED: the insert union passes on the old intersector"; exit 1; fi
+          grep -q 'FAIL .*an_insert_whose_top_is_tangent_to_the_floor_at_a_corner_round_joins_its_bin' old.txt || { echo "UNEXPECTED: no test failure (did it build?)"; exit 1; }
+          echo "the insert union fails on the old intersector, as it should"
+  mutants:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.FIX }}
+          fetch-depth: 0
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: cargo-mutants (MIT)
+        run: cargo install --locked cargo-mutants --version 27.1.0
+      - name: Mutants of the diff
+        shell: bash
+        run: |
+          git diff "$BASE" "$FIX" -- crates/solidcore/src > pr.diff
+          cargo mutants --in-diff pr.diff -p solidcore --list
+          cargo mutants --in-diff pr.diff -p solidcore --in-place --no-shuffle -- --lib -- curve::curve:: proto_topology::
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutants
+          path: mutants.out
