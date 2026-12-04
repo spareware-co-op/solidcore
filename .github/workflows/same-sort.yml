@@ -1,0 +1,121 @@
+# Scratch: the goldens the maths through libm moves, sorted (never merged; the branch is
+# deleted after). libm: the merge M with the fix commit FIX; clib: the seam fix on the C
+# library's maths. Each dumps every case's inputs; libm's moved units are blessed into a
+# copy of the goldens; then the clib build runs those units on libm's inputs against that
+# copy (the golden's own agreement rule): a case that agrees moved only through its inputs.
+name: same maths goldens sort
+on:
+  push:
+    branches: ['probe/same-maths-g*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  SOLIDCORE_REQUIRE_UPSTREAM: "1"
+  LIBM: d0855929789f8308015987af5a7c64c424be8344
+  CLIB: 92e610edfa458e7cf63e9cb9609c3a459607f461
+jobs:
+  run:
+    name: ${{ matrix.at }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        at: [libm, clib]
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.at == 'libm' && env.LIBM || env.CLIB }}
+      - uses: actions/checkout@v4
+        with:
+          path: probe-src
+      - name: Upstream sources (TestFiles)
+        uses: ./.github/actions/upstream
+      - name: Put the probe in
+        run: |
+          cp probe-src/probe/runner.rs crates/goldens/src/runner.rs
+          git status --short && git log -1 --format='%H %s'
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: cargo build --profile goldens -p goldens
+      - name: Every unit, inputs dumped
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          GOLDENS_DUMP_INPUTS=$GITHUB_WORKSPACE/inputs-${{ matrix.at }} bin/goldens/goldens --all --goldens --jobs 0 --no-report > out-${{ matrix.at }}.txt 2>&1
+          echo "exit $?"
+          tail -3 out-${{ matrix.at }}.txt
+          grep '^FAIL' out-${{ matrix.at }}.txt | awk '{print $2}' > moved-${{ matrix.at }}.txt
+          wc -l moved-${{ matrix.at }}.txt
+          true
+      - name: The moved units blessed into a copy of the goldens
+        if: matrix.at == 'libm'
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          cp -r crates/goldens/expected goldens-libm
+          args=()
+          while read -r u; do args+=(--unit "$u"); done < moved-libm.txt
+          if [ ${#args[@]} -gt 0 ]; then
+            bin/goldens/goldens "${args[@]}" --bless --goldens-dir $GITHUB_WORKSPACE/goldens-libm --jobs 0 --no-report > bless-libm.txt 2>&1
+            echo "bless exit $?"; tail -3 bless-libm.txt
+          fi
+          true
+      - name: The binary, for the cross run
+        if: matrix.at == 'clib'
+        run: cp bin/goldens/goldens goldens-clib
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sort-${{ matrix.at }}
+          path: |
+            out-*.txt
+            moved-*.txt
+            bless-*.txt
+            inputs-*
+            goldens-libm
+            goldens-clib
+          if-no-files-found: ignore
+  cross:
+    needs: run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CLIB }}
+      - name: Upstream sources (TestFiles)
+        uses: ./.github/actions/upstream
+      - uses: actions/download-artifact@v4
+        with:
+          name: sort-libm
+          path: a
+      - uses: actions/download-artifact@v4
+        with:
+          name: sort-clib
+          path: b
+      - name: The clib build on libm's inputs against libm's outputs
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          chmod +x b/goldens-clib
+          args=()
+          while read -r u; do args+=(--unit "$u"); done < a/moved-libm.txt
+          GOLDENS_LOAD_INPUTS=$GITHUB_WORKSPACE/a/inputs-libm b/goldens-clib "${args[@]}" --goldens --goldens-dir $GITHUB_WORKSPACE/a/goldens-libm --jobs 0 --no-report > cross.txt 2>&1
+          echo "exit $?"; tail -3 cross.txt
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sort-cross
+          path: cross.txt
