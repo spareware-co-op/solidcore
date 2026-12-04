@@ -133,6 +133,19 @@
 //!   curves are within the solver's zero of each other, and upstream returns those points.
 //!   A touch at the ellipse's seam, whose flank points lie at the two ends of the
 //!   parameter range, is left as upstream.
+//! - **Points on a range's stretch (#1513).** After the flank points of an ellipse's
+//!   touch, a point solution beside a range solution joins it
+//!   (`Curve::points_on_a_ranges_stretch`) when the point is no contact of its own (its
+//!   gap is past the contact tolerance), continues the range in both parameters, and the
+//!   curves are certified to stay within the tolerance over the stretch between them
+//!   ([`curves_stay_within`]): the range then runs to the point. The global solver finds
+//!   such a point where the curves stay within the tolerance past the end of the range's
+//!   leaf pair and the next pair's local solve stops inside that stretch, which it does or
+//!   not on a last bit of the curves' evaluations; the move to the curve ends leaves it
+//!   beside the range for the later passes to combine, and upstream's never do (phase 1
+//!   combines points with points and ranges with ranges; phase 2 drops only a point
+//!   within a thousandth of the interval of the range and twice as far). Upstream keeps it
+//!   as a contact of its own: an extra vertex where no curve meets the other.
 
 use crate::curve::curve::p1::refine_cc_solutions;
 use crate::curve::curve::p2::{at, CciGlobalSolver, Curve, CurveKind};
@@ -1730,6 +1743,10 @@ impl Curve {
             contact_tol,
         )?;
 
+        // Not upstream (#1513): a point solution on a range's stretch, no contact of its
+        // own, is a point of that range.
+        self.points_on_a_ranges_stretch(k, &mut sols, other, dist_tol, contact_tol)?;
+
         // Not upstream (WR-647): a merged range that ends where the curves part is their
         // crossing or touch seen through the tolerance.
         self.contacts_seen_through_tolerance(
@@ -2921,6 +2938,94 @@ impl Curve {
         gone.sort_unstable();
         for &i in gone.iter().rev() {
             sols.remove_at(i, 1);
+        }
+        Ok(())
+    }
+
+    /// Not upstream (#1513): a point solution whose gap is past `contact_tol` (no contact of
+    /// its own) joins the range solution beside it in first-parameter order (the one before
+    /// it first) when it continues the range in both parameters (the range's near end lies
+    /// strictly between the point and the range's far end on each curve) and the curves are
+    /// certified to stay within `dist_tol` of each other along a parameter path from the
+    /// point to the range's near end ([`curves_stay_within`]; not certified, the point is
+    /// kept). The range then starts or ends at the point, with its gap, and the point is
+    /// dropped: the stretch between them is within the tolerance, so the point is that
+    /// range's, seen where a local solve of the global solve stopped past the range's leaf
+    /// pair (module docs). The solutions stay in first-parameter order.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`curves_stay_within`] that carry no upstream status (one that does leaves
+    /// the point as it is).
+    fn points_on_a_ranges_stretch<O: SolutionObject>(
+        &self,
+        k: &Kernel,
+        sols: &mut SolutionArray<O>,
+        other: &Self,
+        dist_tol: f64,
+        contact_tol: f64,
+    ) -> Result<()> {
+        let mut ii = 0;
+        while ii < sols.len() {
+            let point = sol_at(sols, ii)?;
+            // a contact of its own (or a NaN gap) is kept as it is
+            let gap = point.start.solution_value;
+            if point.solution_type != SolutionType::SingleValue
+                || gap.is_nan()
+                || gap <= contact_tol
+            {
+                ii += 1;
+                continue;
+            }
+            let p = [point.start.parameters[0], point.start.parameters[1]];
+            let mut joined = false;
+            for jj in [ii.checked_sub(1), Some(ii + 1)].into_iter().flatten() {
+                if jj >= sols.len() {
+                    continue;
+                }
+                let mut range = sol_at(sols, jj)?;
+                if range.solution_type != SolutionType::RangeOfValues {
+                    continue;
+                }
+                // the point before the range joins its start, after it its end
+                let before = jj > ii;
+                let (near, far) = if before {
+                    (range.start.parameters, range.end.parameters)
+                } else {
+                    (range.end.parameters, range.start.parameters)
+                };
+                // past the range's near end, toward its far end's side, in each parameter
+                let continues = |t: f64, from: f64, to: f64| (t - from) * (to - from) < 0.0;
+                if !(continues(p[0], near[0], far[0]) && continues(p[1], near[1], far[1])) {
+                    continue;
+                }
+                let Some(within) = native_failure(curves_stay_within(
+                    k,
+                    self,
+                    other,
+                    p,
+                    [near[0], near[1]],
+                    dist_tol,
+                ))?
+                else {
+                    continue;
+                };
+                if !within {
+                    continue;
+                }
+                if before {
+                    range.start = point.start;
+                } else {
+                    range.end = point.start;
+                }
+                put_at(sols, jj, &range)?;
+                sols.remove_at(ii, 1);
+                joined = true;
+                break;
+            }
+            if !joined {
+                ii += 1;
+            }
         }
         Ok(())
     }
@@ -4548,6 +4653,80 @@ mod tests {
         // NaN refuses
         let nan = sol(SolutionType::RangeOfValues, [f64::NAN, 0.9], [0.95, 0.95]);
         assert!(crosses(&[nan], &[]));
+    }
+
+    /// #1513: a point solution beside a range, no contact of its own (its gap past the
+    /// contact tolerance) and on the stretch where the curves stay within the tolerance,
+    /// joins the range, after it or before it, whichever way the range runs on the other
+    /// curve. The insert union under libm's maths had such a point: the global solve's next
+    /// leaf pair stopped on the flank of the floor arc's touch, past the range's leaf pair,
+    /// and the point became a vertex splitting both curves. A contact of its own, a point
+    /// past the stretch, and a point that does not continue the range in both parameters
+    /// are kept.
+    #[test]
+    fn a_point_on_a_ranges_stretch_joins_the_range() {
+        let k = Kernel::default();
+        let (tol, contact) = (1e-3, 1e-4);
+        let point = |t: [f64; 2], gap: f64| {
+            let mut s = sol(SolutionType::SingleValue, t, [0.0, 0.0]);
+            s.start.solution_value = gap;
+            s
+        };
+        let run = |a: &Curve, b: &Curve, list: &[Solution<H>]| {
+            let mut sols = SolutionArray::new();
+            for s in list {
+                sols.add(s);
+            }
+            a.points_on_a_ranges_stretch(&k, &mut sols, b, tol, contact)
+                .unwrap();
+            sols.as_slice().to_vec()
+        };
+        // identical over t in [0, 0.5], parting slowly past it (4e-3 apart at t = 1): within
+        // the tolerance up to t = 0.625
+        let a = polyline(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]]);
+        let b = polyline(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 4e-3, 0.0]]);
+        let range = sol(SolutionType::RangeOfValues, [0.0, 0.0], [0.5, 0.5]);
+        // the flank point after the range joins it: the range ends at the point, with its gap
+        let out = run(&a, &b, &[range, point([0.6, 0.6], 8e-4)]);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].solution_type, SolutionType::RangeOfValues);
+        assert_eq!(out[0].start.parameters[..2], [0.0, 0.0]);
+        assert_eq!(out[0].end.parameters[..2], [0.6, 0.6]);
+        assert_eq!(out[0].end.solution_value, 8e-4);
+        // a contact of its own (its gap at most the contact tolerance, or NaN) is kept
+        for gap in [contact, f64::NAN] {
+            assert_eq!(run(&a, &b, &[range, point([0.6, 0.6], gap)]).len(), 2);
+        }
+        // and so is a point past the stretch (the curves 1.6e-3 apart at t = 0.7)
+        assert_eq!(run(&a, &b, &[range, point([0.7, 0.7], 8e-4)]).len(), 2);
+
+        // the other curve the other way round: the range runs down its parameter, as the
+        // floor arc's did, and the point continues it there
+        let back = polyline(&[[2.0, 4e-3, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 0.0]]);
+        let down = sol(SolutionType::RangeOfValues, [0.0, 1.0], [0.5, 0.5]);
+        let out = run(&a, &back, &[down, point([0.6, 0.4], 8e-4)]);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].end.parameters[..2], [0.6, 0.4]);
+
+        // mirrored: the flank point before a range joins its start
+        let b = polyline(&[[0.0, 4e-3, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]]);
+        let range = sol(SolutionType::RangeOfValues, [0.5, 0.5], [1.0, 1.0]);
+        let out = run(&a, &b, &[point([0.4, 0.4], 8e-4), range]);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].start.parameters[..2], [0.4, 0.4]);
+        assert_eq!(out[0].start.solution_value, 8e-4);
+        assert_eq!(out[0].end.parameters[..2], [1.0, 1.0]);
+
+        // curves tiny beside the tolerance stay within it everywhere: a point that does not
+        // continue the range in both parameters (past it in one, inside or at its end in the
+        // other) is still kept, and one that does joins it
+        let a = polyline(&[[0.0, 0.0, 0.0], [1e-4, 0.0, 0.0]]);
+        let b = polyline(&[[0.0, 1e-4, 0.0], [1e-4, 1e-4, 0.0]]);
+        let range = sol(SolutionType::RangeOfValues, [0.2, 0.2], [0.5, 0.5]);
+        for t in [[0.6, 0.1], [0.3, 0.6], [0.6, 0.5]] {
+            assert_eq!(run(&a, &b, &[range, point(t, 5e-4)]).len(), 2, "{t:?}");
+        }
+        assert_eq!(run(&a, &b, &[range, point([0.6, 0.6], 5e-4)]).len(), 1);
     }
 
     #[test]
