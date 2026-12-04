@@ -2953,6 +2953,15 @@ impl Curve {
     /// range's, seen where a local solve of the global solve stopped past the range's leaf
     /// pair (module docs). The solutions stay in first-parameter order.
     ///
+    /// The point must be the stretch's flank: where another solution lies beyond it (on
+    /// the side away from the range) and the curves are certified to stay within
+    /// `dist_tol` from the point to that solution's near end too, the point lies inside a
+    /// longer stretch within the tolerance that reaches another solution, so it is not the
+    /// range's end alone, and it is kept as upstream keeps it. (The collars union: a point
+    /// 1.69e-5 apart between a range and a contact of the same two curves 0.018 further
+    /// on; joined to the range, the range started inside that stretch and the union's
+    /// relate found two edges of one body for one of the other, Status 1001.)
+    ///
     /// # Errors
     ///
     /// Those of [`curves_stay_within`] that carry no upstream status (one that does leaves
@@ -2978,17 +2987,20 @@ impl Curve {
                 continue;
             }
             let p = [point.start.parameters[0], point.start.parameters[1]];
+            // the range before the point (the point joins its end) and after it (its
+            // start), each with the solution beyond the point on the other side, and that
+            // solution's end nearer the point
+            let after = ii.checked_sub(1);
+            let sides = [(after, Some(ii + 1), false), (Some(ii + 1), after, true)];
             let mut joined = false;
-            for jj in [ii.checked_sub(1), Some(ii + 1)].into_iter().flatten() {
-                if jj >= sols.len() {
+            for (side, beyond, before) in sides {
+                let Some(jj) = side.filter(|&j| j < sols.len()) else {
                     continue;
-                }
+                };
                 let mut range = sol_at(sols, jj)?;
                 if range.solution_type != SolutionType::RangeOfValues {
                     continue;
                 }
-                // the point before the range joins its start, after it its end
-                let before = jj > ii;
                 let (near, far) = if before {
                     (range.start.parameters, range.end.parameters)
                 } else {
@@ -2999,19 +3011,29 @@ impl Curve {
                 if !(continues(p[0], near[0], far[0]) && continues(p[1], near[1], far[1])) {
                     continue;
                 }
-                let Some(within) = native_failure(curves_stay_within(
-                    k,
-                    self,
-                    other,
-                    p,
-                    [near[0], near[1]],
-                    dist_tol,
-                ))?
-                else {
-                    continue;
+                let within = |to: [f64; 2]| -> Result<bool> {
+                    Ok(
+                        native_failure(curves_stay_within(k, self, other, p, to, dist_tol))?
+                            == Some(true),
+                    )
                 };
-                if !within {
+                if !within([near[0], near[1]])? {
                     continue;
+                }
+                // the point inside a longer stretch that reaches another solution is not
+                // the range's flank
+                if let Some(b) = beyond.filter(|&b| b < sols.len()) {
+                    let next = sol_at(sols, b)?;
+                    // the end of the solution beyond that faces the point: a range after
+                    // the point starts there, one before it ends there
+                    let facing = if before && next.solution_type == SolutionType::RangeOfValues {
+                        next.end.parameters
+                    } else {
+                        next.start.parameters
+                    };
+                    if within([facing[0], facing[1]])? {
+                        continue;
+                    }
                 }
                 if before {
                     range.start = point.start;
@@ -4716,6 +4738,40 @@ mod tests {
         assert_eq!(out[0].start.parameters[..2], [0.4, 0.4]);
         assert_eq!(out[0].start.solution_value, 8e-4);
         assert_eq!(out[0].end.parameters[..2], [1.0, 1.0]);
+
+        // a point with another solution beyond it, the curves within the tolerance up to
+        // that one too, is inside a longer stretch, not the range's flank, and is kept (the
+        // collars union); with the solution beyond past the stretch it joins. Before the
+        // range, the solution beyond it comes first; a range there ends nearer the point.
+        let b = polyline(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 4e-3, 0.0]]);
+        let range = sol(SolutionType::RangeOfValues, [0.0, 0.0], [0.5, 0.5]);
+        let inside = run(
+            &a,
+            &b,
+            &[range, point([0.6, 0.6], 8e-4), point([0.62, 0.62], 5e-5)],
+        );
+        assert_eq!(inside.len(), 3);
+        assert_eq!(inside[0].end.parameters[..2], [0.5, 0.5]);
+        let out = run(
+            &a,
+            &b,
+            &[range, point([0.6, 0.6], 8e-4), point([0.7, 0.7], 5e-5)],
+        );
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0].end.parameters[..2], [0.6, 0.6]);
+        let b = polyline(&[[0.0, 4e-3, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]]);
+        let range = sol(SolutionType::RangeOfValues, [0.5, 0.5], [1.0, 1.0]);
+        let first = sol(SolutionType::RangeOfValues, [0.3, 0.3], [0.38, 0.38]);
+        let inside = run(&a, &b, &[first, point([0.4, 0.4], 8e-4), range]);
+        assert_eq!(inside.len(), 3);
+        assert_eq!(inside[2].start.parameters[..2], [0.5, 0.5]);
+        let out = run(
+            &a,
+            &b,
+            &[point([0.3, 0.3], 5e-5), point([0.4, 0.4], 8e-4), range],
+        );
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[1].start.parameters[..2], [0.4, 0.4]);
 
         // curves tiny beside the tolerance stay within it everywhere: a point that does not
         // continue the range in both parameters (past it in one, inside or at its end in the
