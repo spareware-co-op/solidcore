@@ -131,6 +131,10 @@
 //!   [`ProtoTopologyManager::create_proto_edge`] trims the 3D curve and its uv curves to the
 //!   one interval none of their trims snaps (`exact_pieces::common_trim_interval`); upstream
 //!   trims them in turn with one interval, and the edge can end past its 3D curve.
+//!   [`ProtoTopologyManager::update_edges`] trims a definition it shortens at the split point
+//!   the same way, and the definition takes that interval; upstream trims its curves in turn
+//!   with a copy of the interval, each trim snapping the copy onto a knot of its own curve,
+//!   and never writes the copy back, so the definition's interval is not its curves'.
 //! - **Not upstream: a proto edge combined the other way keeps its ends** (#18546).
 //!   [`ProtoTopologyManager::combine_proto_edge`] compares `other`'s ends with `pe`'s start
 //!   with start and end with end, as upstream, unless `other` runs from `pe`'s end to its
@@ -743,24 +747,6 @@ fn edge_curve_of<O: Copy>(brep: &impl ProtoBrep<O>, edge: O) -> Result<O> {
     brep.edge_curve(edge)
         .ok_or(dangling("edge handle is unknown"))?
         .ok_or(dangling("edge has no curve"))
-}
-
-/// `SmCurve::Trim(rDomain)` (`domain` may be snapped); its status, which upstream
-/// ignores, is passed on as the fork does (bcc6f01).
-fn trim_curve<O: Copy>(
-    k: &Kernel,
-    brep: &mut impl ProtoBrep<O>,
-    curve: Option<O>,
-    domain: &mut Extent1d,
-) -> Result<()> {
-    if let Some(c) = curve {
-        let crv = brep
-            .curve_mut(c)
-            .ok_or(dangling("curve handle is unknown"))?;
-        // fork bcc6f01 (`UpdateEdges`, `SER(..->Trim(sDomain))`): passed on
-        crv.trim(k, domain, TrimMode::Notify)?;
-    }
-    Ok(())
 }
 
 /// `SmTol::GetZoneTol3d_ForXSectResult(cpObj1, cpObj2)`: the larger zone tolerance.
@@ -3657,14 +3643,15 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
                 self.ed_mut(ed)?
                     .set_xsect_interval_min_max(k, brep, min, max)?;
 
-                // Also have to trim the curves: we want these to be in sync.
-                let d = self.ed_ref(ed)?;
-                let mut domain = d.xsect_interval();
-                let (c3, u1, u2) = (d.xsect_curve_3d(), d.xsect_uv_curve(1), d.xsect_uv_curve(2));
-                curve_of(brep, c3)?;
-                trim_curve(k, brep, c3, &mut domain)?;
-                trim_curve(k, brep, u1, &mut domain)?;
-                trim_curve(k, brep, u2, &mut domain)?;
+                // Also have to trim the curves: we want these to be in sync. Not upstream
+                // (WR-767's rule, module docs): the 3D curve and the UV curves are trimmed to
+                // the one interval none of their trims snaps, and the definition takes it.
+                // Upstream trims them in turn with a copy of the interval that each trim may
+                // snap onto a knot of its own curve, and never writes the copy back: a UV
+                // curve's knot within the snap of the split parameter left the definition's
+                // interval off its curves' ends.
+                curve_of(brep, self.ed_ref(ed)?.xsect_curve_3d())?;
+                self.trim_ed_curves(k, brep, ed, OP_UPDATE_EDGES)?;
             }
 
             // Now check whether this EdgeDefintion is defined on the split SmEdge.
@@ -6738,6 +6725,114 @@ mod tests {
                     "{d:?} {c:?}: {nat:?} against {ivl:?}"
                 );
             }
+        }
+    }
+
+    /// WR-767's rule in `UpdateEdges` (#1513): a definition that starts at the calling
+    /// vertex definition's proto vertex and runs over the split point is trimmed there, its
+    /// 3D curve and UV curve to one interval. The UV curve has a knot at 0.25, within its
+    /// trim's snap of the split at 0.25 + 1e-10; the line has none. Upstream set the
+    /// definition's interval to [0.25 + 1e-10, 1] and trimmed the line there, and then the
+    /// UV curve, whose trim snapped a copy of the interval onto its knot that was never
+    /// written back: the UV curve began 1e-10 before the definition. The definition's
+    /// interval is now its curves' own, ends and all.
+    #[test]
+    fn update_edges_trims_a_definitions_curves_to_one_interval() {
+        use crate::nurbs::b_spline_curve::{
+            BSplineCurve, BSplineCurveForm, CanonicalData, KnotType,
+        };
+        let k = Kernel::default();
+        let mut geo = Geo::default();
+        geo.curves.push(line([0.0, 0.0, 0.0], [2.0, 0.0, 0.0]));
+        let points = [
+            Point3::new(0.0, 0.0, 0.0),
+            Point3::new(0.25, 0.0, 0.0),
+            Point3::new(1.0, 0.0, 0.0),
+        ];
+        geo.curves.push(Curve::from(
+            BSplineCurve::create_canonical(&CanonicalData {
+                dim: 3,
+                degree: 1,
+                control_points: &points,
+                form: BSplineCurveForm::Unspecified,
+                knot_multiplicities: &[2, 1, 2],
+                knots: &[0.0, 0.25, 1.0],
+                knot_type: KnotType::Unspecified,
+                weights: None,
+                trim: None,
+            })
+            .unwrap(),
+        ));
+        // the edge on the line, split at 0.25 + 1e-10 into the old edge below and the new
+        // one above
+        let at = 0.25 + 1e-10;
+        let e_old = H(20, ClassObjectKind::Edge);
+        let e_new = H(21, ClassObjectKind::Edge);
+        geo.edge_ivl
+            .push((20, Extent1d::from_min_max(0.0, at), 1e-6, 0));
+        geo.edge_ivl
+            .push((21, Extent1d::from_min_max(at, 1.0), 1e-6, 0));
+
+        let mut m = manager();
+        // the vertex definition that split the edge, on its proto vertex
+        let calling = m
+            .insert_vertex_definition(
+                VertexDefinition::new(
+                    &k,
+                    &geo,
+                    &region_pc(R0),
+                    &region_pc(R1),
+                    Point3::new(0.5, 0.0, 0.0),
+                    1e-5,
+                    1e-6,
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        let pv = m
+            .new_proto_vertex(Point3::new(0.5, 0.0, 0.0), 1e-5)
+            .unwrap();
+        m.add_proto_vertex(pv);
+        m.add_vertex_definition(pv, calling).unwrap();
+        let v1 = m
+            .new_proto_vertex(Point3::new(2.0, 0.0, 0.0), 1e-5)
+            .unwrap();
+        m.add_proto_vertex(v1);
+
+        // the definition from that proto vertex, over the whole line and the UV curve
+        let mut cc = CurveClassification::new(&k);
+        cc.set_curve(Some(H(0, ClassObjectKind::Curve)), false);
+        cc.set_uv_curve1(Some(H(1, ClassObjectKind::Curve)));
+        let ivl = geo.curves[0].natural_interval();
+        assert_eq!([ivl.min(), ivl.max()], [0.0, 1.0]);
+        let mut ci1 = CurveInterval::with_interval(&k, &ivl, Some(&cc));
+        ci1.mid = region_pc(R0);
+        let mut ci2 = CurveInterval::with_interval(&k, &ivl, Some(&cc));
+        ci2.mid = region_pc(R1);
+        let pe = m
+            .create_proto_edge(&k, &mut geo, Some(pv), Some(v1), &cc, &ci1, &cc, &ci2)
+            .unwrap();
+        let ed = m.proto_edge(pe).unwrap().edge_definitions()[0];
+
+        m.update_edges(&k, &mut geo, 1, Some(e_old), &[e_old, e_new], Some(calling))
+            .unwrap();
+        let def = m.edge_def(ed).unwrap();
+        let ivl = def.xsect_interval();
+        // upstream: [0.25 + 1e-10, 1]
+        assert_eq!([ivl.min(), ivl.max()], [0.25, 1.0]);
+        for c in [
+            def.xsect_curve_3d(),
+            def.xsect_uv_curve(1),
+            def.xsect_uv_curve(2),
+        ] {
+            let nat = geo.curve(c.unwrap()).unwrap().natural_interval();
+            // upstream: the line [0.25 + 1e-10, 1], the UV curves [0.25, 1]
+            assert!(
+                (nat.min() - ivl.min()).abs() <= EFF_ZERO
+                    && (nat.max() - ivl.max()).abs() <= EFF_ZERO,
+                "{c:?}: {nat:?} against {ivl:?}"
+            );
         }
     }
 

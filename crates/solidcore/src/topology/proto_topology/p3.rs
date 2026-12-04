@@ -953,7 +953,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         // mapped onto the upper proto edge.
         self.copy_ed_curves(k, geometry, ed, new_ed)?;
         for d in [ed, new_ed] {
-            self.trim_ed_curves(k, geometry, d)?;
+            self.trim_ed_curves(k, geometry, d, OP_ED_SPLIT)?;
         }
         self.add_edge_definition(k, &mut *geometry, top, new_ed)?;
         Ok((Some(new_vd), Some(new_ed)))
@@ -1075,17 +1075,19 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     /// first), and the definition takes it. Upstream trims them in turn, each trim snapping
     /// the definition's interval onto a knot of its own curve, so a UV curve's knot within
     /// the snap of the split parameter left the interval past the end of the 3D curve
-    /// trimmed before it.
+    /// trimmed before it. Also `UpdateEdges`' trim of a definition it shortens at the split
+    /// point ([`Self::update_edges`]). `op` names the caller.
     ///
     /// # Errors
     ///
     /// [`SolidError::InvalidInput`] for a deleted definition or an unknown curve; those of
     /// [`common_trim_interval`] and [`trim_unsnapped`].
-    fn trim_ed_curves(
+    pub(super) fn trim_ed_curves(
         &mut self,
         k: &Kernel,
         geometry: &mut impl ProtoBrep<O>,
         ed: EdgeDefId,
+        op: &'static str,
     ) -> Result<()> {
         let ivl = self
             .edge_def(ed)
@@ -1099,12 +1101,12 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
             .iter()
             .map(|&h| curve_of(&*geometry, Some(h)))
             .collect::<Result<Vec<&Curve>>>()?;
-        let common = common_trim_interval(k, &curves, ivl, OP_ED_SPLIT)?;
+        let common = common_trim_interval(k, &curves, ivl, op)?;
         for h in handles {
             let crv = geometry
                 .curve_mut(h)
                 .ok_or(dangling("curve handle is null or unknown"))?;
-            trim_unsnapped(k, crv, common, OP_ED_SPLIT)?;
+            trim_unsnapped(k, crv, common, op)?;
         }
         self.set_ed_interval(ed, common)
     }
