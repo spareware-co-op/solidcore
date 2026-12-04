@@ -113,9 +113,16 @@ jobs:
           while read -r u; do args+=(--unit "$u"); done < a/moved-libm.txt
           GOLDENS_LOAD_INPUTS=$GITHUB_WORKSPACE/a/inputs-libm b/goldens-clib "${args[@]}" --goldens --goldens-dir $GITHUB_WORKSPACE/a/goldens-libm --jobs 0 --no-report > cross.txt 2>&1
           echo "exit $?"; tail -3 cross.txt
+          # every case that disagrees: blessed into a copy, so a case-by-case diff names them all
+          cp -r a/goldens-libm goldens-cross
+          GOLDENS_LOAD_INPUTS=$GITHUB_WORKSPACE/a/inputs-libm b/goldens-clib "${args[@]}" --bless --goldens-dir $GITHUB_WORKSPACE/goldens-cross --jobs 0 --no-report > cross-bless.txt 2>&1
+          echo "bless exit $?"; tail -3 cross-bless.txt
           true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sort-cross
-          path: cross.txt
+          path: |
+            cross.txt
+            cross-bless.txt
+            goldens-cross
