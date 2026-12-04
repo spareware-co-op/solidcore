@@ -4024,6 +4024,47 @@ mod tests {
         assert!(fill_hole_to(&k, &faces, &input, up, 1e-9).is_err());
     }
 
+    /// A fill beside a curved face is counted (`FillStats::curved_fills`, the fork's
+    /// `CurvedCounts[0]`): one, kept whether it is built or refused; a fill between planes,
+    /// none. The box corner's three G1 rounds of radius 2 set back by 3, against its planes and
+    /// again with the face `z = 0` taken for the cylinder of radius 1000 below it, tangent to
+    /// it along the line through both rails on it (axis along `(1, -1, 0)`, the material
+    /// outside).
+    #[test]
+    fn a_fill_beside_a_curved_face_is_counted() {
+        let k = Kernel::default();
+        let (r, s, big) = (2.0, 3.0, 1000.0);
+        let rounds: Vec<Surface> = (0..3)
+            .map(|a| box_corner_round(a, r, s, 10.0, 1, 1, 1.0))
+            .collect();
+        let input: Vec<Round<'_>> = rounds
+            .iter()
+            .map(|surface| Round {
+                surface,
+                along: SurfParamType::U,
+                end: s,
+                corner_above: false,
+            })
+            .collect();
+        let planes = box_corner_faces();
+        let mut stats = FillStats::default();
+        let between_planes = fill_hole_counted(&k, &planes, &input, 1, 1e-9, true, &mut stats);
+        assert_eq!(stats.curved_fills, 0, "{between_planes:?}");
+        let h = 0.5f64.sqrt();
+        let mut faces = box_corner_faces();
+        faces[2] = Face {
+            point: Point3::new(0.5 * (r + s), 0.5 * (r + s), -big),
+            normal: Vec3::new(0.0, 0.0, -1.0),
+            kind: FaceKind::Cylinder,
+            axis: Vec3::new(h, -h, 0.0),
+            radius: big,
+            side: -1.0,
+            ..Face::default()
+        };
+        let beside = fill_hole_counted(&k, &faces, &input, 1, 1e-9, true, &mut stats);
+        assert_eq!(stats.curved_fills, 1, "{beside:?}");
+    }
+
     /// A circular round's geometric rows are its geometry's: two parametrizations of one round
     /// (linear along with the arc's own weights, against quadratic along at an uneven speed with
     /// the arc's weights scaled `1, 2, 4`) give the same rows to order 1 and 2, and the same

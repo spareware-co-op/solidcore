@@ -1082,4 +1082,35 @@ mod tests {
             assert_eq!(certified(d, true), margin, "d = {d:e} with the margin");
         }
     }
+
+    /// The sign of `o` is certified to the same slack as the other quantities, against its
+    /// own scale. On the flat bilinear patch with corners `(0, 0)`, `(2, 0)`, `(0, 2)` and
+    /// `(1, 1 - d / 2)` in `z = 0`, `l`, `m` and `n` vanish and `o` is the Jacobian
+    /// `x_u y_v - x_v y_u` to the sign of e: 4 at `(0, 0)`, 2 at the two corners beside it and
+    /// `-d` at `(1, 1)`. So `d = 3e-12` is certified plainly (slack `1e-12` of the scale 4)
+    /// and refused with the margin (half that), whichever way e points.
+    #[test]
+    fn the_sign_of_o_holds_to_its_slack() {
+        let d = 3.0e-12;
+        let net = Net {
+            p: 1,
+            q: 1,
+            pts: vec![
+                [0.0, 0.0, 0.0, 1.0],
+                [0.0, 2.0, 0.0, 1.0],
+                [2.0, 0.0, 0.0, 1.0],
+                [1.0, 1.0 - 0.5 * d, 0.0, 1.0],
+            ],
+        };
+        let on = [false, false];
+        for e in [Vec3::new(0.0, 0.0, 1.0), Vec3::new(0.0, 0.0, -1.0)] {
+            let certified = |margin: bool| {
+                certified_convex(std::slice::from_ref(&net), &on, e, GRAPH_DEPTH, margin)
+                    .unwrap()
+                    .is_ok()
+            };
+            assert!(certified(false), "e = {e:?}");
+            assert!(!certified(true), "e = {e:?} with the margin");
+        }
+    }
 }
