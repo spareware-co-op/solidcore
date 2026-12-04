@@ -659,6 +659,11 @@ pub(super) fn sides_on_planes(
 /// `1e-12` of its coefficients' scale), from Bernstein coefficients halving up to `depth`
 /// times. `Err(patch)` (`rlPatch`): the first patch not certified.
 ///
+/// With `margin` (a search naming a setback: [`super::Probe::rounding_margin`]; not the
+/// fork), each test holds to half that slack, so that the corner built at the setback named
+/// is certified too: its fill is the search's to rounding (the scale search's model rounds
+/// are the corner's real rounds to rounding), and its certificate takes the whole slack.
+///
 /// `plane_sides[2 p + e]` (`e = 0`: side `v = 0`, `e = 1`: side `v = 1`; smlib#125
 /// 3e10318) marks a side of patch `p` that is G1 to a plane by the patch's construction
 /// ([`sides_on_planes`]). Along such a side the normal is the plane's, so `N_u = 0`, and
@@ -670,7 +675,9 @@ pub(super) fn certified_convex(
     plane_sides: &[bool],
     e: Vec3,
     depth: usize,
+    margin: bool,
 ) -> Result<core::result::Result<(), usize>> {
+    let slack = if margin { 0.5e-12 } else { 1.0e-12 };
     for (p, net) in nets.iter().enumerate() {
         let [mut fl, mut fm, fn_, fo] = fundamentals(net, e)?;
         for side in 0..2 {
@@ -692,9 +699,9 @@ pub(super) fn certified_convex(
         for x in &mut neg_o.c {
             *x = -*x;
         }
-        let s = if t_nonneg(&fo, 1.0e-12 * d_o, depth)? == 1 {
+        let s = if t_nonneg(&fo, slack * d_o, depth)? == 1 {
             1.0
-        } else if t_nonneg(&neg_o, 1.0e-12 * d_o, depth)? == 1 {
+        } else if t_nonneg(&neg_o, slack * d_o, depth)? == 1 {
             -1.0
         } else {
             0.0
@@ -712,7 +719,7 @@ pub(super) fn certified_convex(
         }
         let disc = t_axpy(&t_mul_fast(&fl, &fn_)?, -1.0, &t_mul_fast(&fm, &fm)?)?;
         for check in [&sl, &sn, &disc] {
-            if t_nonneg(check, 1.0e-12 * t_scale(check), depth)? != 1 {
+            if t_nonneg(check, slack * t_scale(check), depth)? != 1 {
                 return Ok(Err(p));
             }
         }
@@ -1006,7 +1013,7 @@ mod tests {
             let on = sides_on_planes(std::slice::from_ref(&net), 1, &[plane], &[0]);
             assert_eq!(on, vec![false, false], "the saddle counts as on z = {z}");
             assert_eq!(
-                certified_convex(std::slice::from_ref(&net), &on, e, GRAPH_DEPTH).unwrap(),
+                certified_convex(std::slice::from_ref(&net), &on, e, GRAPH_DEPTH, false).unwrap(),
                 Err(0),
                 "the saddle was certified against z = {z}"
             );
@@ -1034,8 +1041,45 @@ mod tests {
         let on = sides_on_planes(std::slice::from_ref(&net), 1, &[plane], &[0]);
         assert_eq!(on, vec![true, false]);
         assert_eq!(
-            certified_convex(std::slice::from_ref(&net), &on, e, GRAPH_DEPTH).unwrap(),
+            certified_convex(std::slice::from_ref(&net), &on, e, GRAPH_DEPTH, false).unwrap(),
             Ok(())
         );
+    }
+
+    /// The certificate allows each quantity rounding of `1e-12` of its scale; a search
+    /// naming a setback (`margin`) half that, so that the corner built at the setback named,
+    /// its fill the search's to rounding, is certified with the whole slack (#1513). The
+    /// cubic graph `z = v^2 + u^3 / 6 - d u^2 / 2` over the unit square has `s l` and
+    /// `l n - m^2` of `u - d` (times 2): least `-d` at `u = 0`, against a scale of `1 - d`.
+    #[test]
+    fn a_search_certifies_by_half_the_slack() {
+        let net = |d: f64| {
+            let f = [0.0, 0.0, -d / 6.0, 1.0 / 6.0 - d / 2.0];
+            let g = [0.0, 0.0, 1.0];
+            let mut pts = Vec::new();
+            for (i, fi) in f.iter().enumerate() {
+                for (j, gj) in g.iter().enumerate() {
+                    let (x, y) = (f64::from(i as u32) / 3.0, f64::from(j as u32) / 2.0);
+                    pts.push([x, y, fi + gj, 1.0]);
+                }
+            }
+            Net { p: 3, q: 2, pts }
+        };
+        let e = Vec3::new(0.0, 0.0, 1.0);
+        let on = [false, false];
+        let certified = |d: f64, margin: bool| {
+            certified_convex(std::slice::from_ref(&net(d)), &on, e, GRAPH_DEPTH, margin)
+                .unwrap()
+                .is_ok()
+        };
+        for (d, plain, margin) in [
+            (0.0, true, true),
+            (0.25e-12, true, true),
+            (0.75e-12, true, false),
+            (1.5e-12, false, false),
+        ] {
+            assert_eq!(certified(d, false), plain, "d = {d:e}");
+            assert_eq!(certified(d, true), margin, "d = {d:e} with the margin");
+        }
     }
 }

@@ -226,8 +226,11 @@ impl Model<'_> {
         let surfaces = model_rounds(self.faces, self.edges, &ks)?;
         let rounds: Vec<_> = surfaces.iter().map(ModelRound::round).collect();
         let tol = 1.0e-9 * (1.0 + k * self.size);
+        // certified by more than its rounding, so that the setback named builds with the
+        // corner's real rounds (#1513)
         let mut as_fill = Probe {
             fill: true,
+            rounding_margin: true,
             ..Probe::default()
         };
         let is_probe = probe.is_some();
@@ -260,6 +263,10 @@ impl Model<'_> {
 /// 12 fills are built. Certification is of the QP's least-energy solution at fixed
 /// subdivision depth; neither that verdict nor the room-limited feasible sets are proved
 /// monotone. The result is certified at its own scale and its immediate predecessor fails.
+/// Each attempt is certified by more than its rounding, to half the certificate's slack
+/// ([`Probe::rounding_margin`], #1513): the corner built at the setbacks found fills its
+/// own rounds, not the model's, and takes the whole slack, so that the setback named builds
+/// (at the scale where the certificate first holds, it holds within rounding of its edge).
 ///
 /// # Errors
 /// [`Refusal`] with `SM_ERR_INVALID_INPUT` and its reason where the corner is not one of
