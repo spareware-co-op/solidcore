@@ -2981,7 +2981,7 @@ impl Curve {
         contact_tol: f64,
     ) -> Result<()> {
         // no contact tolerance named (or a NaN one): every solution is a contact
-        if !(contact_tol > 0.0) {
+        if contact_tol.is_nan() || contact_tol <= 0.0 {
             return Ok(());
         }
         let mut ii = 0;
@@ -4719,8 +4719,9 @@ mod tests {
         let a = polyline(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]]);
         let b = polyline(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 4e-3, 0.0]]);
         let range = sol(SolutionType::RangeOfValues, [0.0, 0.0], [0.5, 0.5]);
-        // with no contact tolerance named (0, or NaN), every solution is a contact: none joins
-        for none in [0.0, f64::NAN] {
+        // with no contact tolerance named (0, less, or NaN), every solution is a contact:
+        // none joins
+        for none in [0.0, -1.0, f64::NAN] {
             let mut sols = SolutionArray::new();
             sols.add(&range);
             sols.add(&point([0.6, 0.6], 8e-4));
