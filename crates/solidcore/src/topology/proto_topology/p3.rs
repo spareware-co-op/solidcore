@@ -132,6 +132,14 @@
 //!   tolerance of the two (a distance upstream's `sm_FindPositionFromPCs` only reports and
 //!   then covers by the new proto vertex's tolerance).
 //! - **Recursion.** None.
+//! - **One trim interval at a split** (not upstream, WR-767's rule):
+//!   [`ProtoTopologyManager::edge_definition_split`] trims each part's 3D curve and UV
+//!   curves to the one interval none of their trims snaps
+//!   (`exact_pieces::common_trim_interval`), as `create_proto_edge` does. Upstream trims
+//!   them in turn with the part's interval, each trim snapping it onto a knot of its own
+//!   curve: a UV curve's knot within the snap of the split parameter moves the part's end
+//!   off its 3D curve, already trimmed there, and the edge runs past its curve (`SmEdge`
+//!   test 2).
 //! - **Upper split child's interval** (WR-101): upstream's `SmProtoEdge::Split` sets
 //!   the upper child's interval from this edge's interval after clamping it, so the upper
 //!   child gets `[dT, dT]` instead of `[dT, old_max]`. The port's upper child keeps
@@ -172,10 +180,10 @@ use crate::intersect::point_class::{
 use crate::kernel::Kernel;
 use crate::math::{max2, min2, Point2, Point3, Vec3, BIG_DOUBLE, EFF_ZERO, EFF_ZERO_SQRT};
 use crate::nurbs::b_spline_curve::p2::BoundingBoxRequest;
-use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::nurbs::knots::Side;
 use crate::query::face::p2 as face_p2;
 use crate::surface::implicit::AnalyticSupport;
+use crate::surface::surface::exact_pieces::{common_trim_interval, trim_unsnapped};
 use crate::surface::surface::p6::COINCIDENT_TANGENT_SINE;
 
 use super::p1::proto::{can_imprint, find_position_from_pcs, topo_dimension};
@@ -944,13 +952,8 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         // lower definition's trim missed it, and the whole curve, not the upper part, was
         // mapped onto the upper proto edge.
         self.copy_ed_curves(k, geometry, ed, new_ed)?;
-        for which in [0, 1, 2] {
-            for d in [ed, new_ed] {
-                let curve = self.ed_curve(d, which)?;
-                if curve.is_some() {
-                    self.trim_ed_curve(k, geometry, d, curve)?;
-                }
-            }
+        for d in [ed, new_ed] {
+            self.trim_ed_curves(k, geometry, d)?;
         }
         self.add_edge_definition(k, &mut *geometry, top, new_ed)?;
         Ok((Some(new_vd), Some(new_ed)))
@@ -1065,24 +1068,45 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
         Ok(())
     }
 
-    /// `curve->Trim(pED->m_pXSectInterval)`: the status is ignored and the interval
-    /// may be snapped (it is passed by reference upstream).
-    fn trim_ed_curve(
+    /// `curve->Trim(pED->m_pXSectInterval)` of the definition's 3D curve and of each UV
+    /// curve it has; the trims' statuses, which upstream ignores, are passed on as the fork
+    /// does (bcc6f01). Not upstream (WR-767's rule, module docs): the curves are trimmed to
+    /// the one interval none of their trims snaps ([`common_trim_interval`], the 3D curve
+    /// first), and the definition takes it. Upstream trims them in turn, each trim snapping
+    /// the definition's interval onto a knot of its own curve, so a UV curve's knot within
+    /// the snap of the split parameter left the interval past the end of the 3D curve
+    /// trimmed before it.
+    ///
+    /// # Errors
+    ///
+    /// [`SolidError::InvalidInput`] for a deleted definition or an unknown curve; those of
+    /// [`common_trim_interval`] and [`trim_unsnapped`].
+    fn trim_ed_curves(
         &mut self,
         k: &Kernel,
         geometry: &mut impl ProtoBrep<O>,
         ed: EdgeDefId,
-        curve: Option<O>,
     ) -> Result<()> {
-        let mut ivl = self
+        let ivl = self
             .edge_def(ed)
             .ok_or(dangling("edge definition is deleted"))?
             .xsect_interval();
-        let crv = curve
-            .and_then(|c| geometry.curve_mut(c))
-            .ok_or(dangling("curve handle is null or unknown"))?;
-        crv.trim(k, &mut ivl, TrimMode::Notify)?;
-        self.set_ed_interval(ed, ivl)
+        let mut handles = Vec::with_capacity(3);
+        for which in [0, 1, 2] {
+            handles.extend(self.ed_curve(ed, which)?);
+        }
+        let curves = handles
+            .iter()
+            .map(|&h| curve_of(&*geometry, Some(h)))
+            .collect::<Result<Vec<&Curve>>>()?;
+        let common = common_trim_interval(k, &curves, ivl, OP_ED_SPLIT)?;
+        for h in handles {
+            let crv = geometry
+                .curve_mut(h)
+                .ok_or(dangling("curve handle is null or unknown"))?;
+            trim_unsnapped(k, crv, common, OP_ED_SPLIT)?;
+        }
+        self.set_ed_interval(ed, common)
     }
 
     /// Where [`Self::proto_edge_split`] splits `pe` at `dt`: the point, or `None` when it
