@@ -1,0 +1,58 @@
+# Scratch: checks of the fork's fault 1 (curve/curve points on a range's stretch) and
+# UpdateEdges fixes on fix/same-maths-faults (FIX): fmt, clippy, the touched modules' unit
+# tests, the new tests against the old code, the insert union and the 343.8 degree sweep
+# with the maths through libm, and mutants of the diff from BASE; never merged, the branch
+# is deleted after.
+name: same maths fix check 5 (unit)
+on:
+  push:
+    branches: ['probe/same-maths-f5']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  FIX: 1471da4afc8468873a6a27aa5989279fb4ca9f15
+  BASE: d0855929789f8308015987af5a7c64c424be8344
+  P8: crates/solidcore/src/curve/curve/p8.rs
+  P2: crates/solidcore/src/topology/proto_topology/p2.rs
+  P3: crates/solidcore/src/topology/proto_topology/p3.rs
+  UNIT_TESTS: test(/curve::curve::/) | test(/proto_topology::/)
+  UE_TEST: test(=topology::proto_topology::p2::tests::update_edges_trims_a_definitions_curves_to_one_interval)
+  INSERT: test(=an_insert_whose_top_is_tangent_to_the_floor_at_a_corner_round_joins_its_bin)
+  SWEEP: test(=opposite_axial_twists_cut_a_profile_touching_the_cylinder)
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The probe commit is FIX plus this file and the scratch copy
+        run: git diff --stat "$FIX" HEAD
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy of the changed crate
+        run: cargo clippy -p solidcore --all-targets -- -D warnings
+      - name: Unit tests of the changed modules
+        run: cargo nextest run -p solidcore --lib --no-fail-fast -E "$UNIT_TESTS"
+      - name: The UpdateEdges test against the old trims
+        shell: bash
+        run: |
+          cp scratch/p2.old-with-test.rs "$P2"
+          git checkout "$BASE" -- "$P3"
+          git status --short
+          set +e
+          cargo nextest run -p solidcore --lib --no-fail-fast -E "$UE_TEST" > old.txt 2>&1
+          rc=$?
+          set -e
+          grep -E 'PASS|FAIL|panicked|left|right|error' old.txt | cut -c1-300 | head -40
+          git checkout "$FIX" -- "$P2" "$P3"
+          if [ "$rc" -eq 0 ]; then echo "UNEXPECTED: the new test passes on the old trims"; exit 1; fi
+          grep -q 'FAIL .*update_edges_trims_a_definitions_curves_to_one_interval' old.txt || { echo "UNEXPECTED: no test failure (did it build?)"; exit 1; }
+          echo "the new test fails on the old trims, as it should"
