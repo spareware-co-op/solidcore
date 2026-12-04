@@ -34,6 +34,7 @@ use super::p5::{insert_solutions, insert_solutions_mut, ClassGeometryMut};
 use super::CurveClassification;
 use crate::curve::contact::NativeSupport;
 use crate::curve::crv_on_surf::CrvOnSurf;
+use crate::curve::curve::p3::local_curve_intersect;
 use crate::curve::curve::p5::make_curve_cache;
 use crate::curve::curve::p6::DroppedPoint;
 use crate::curve::curve::p8::CurveIntersectOptions;
@@ -58,6 +59,8 @@ use crate::surface::surface::p1::{map_to_2d, map_to_2d_on_curve};
 use crate::surface::surface::Surface;
 use crate::surface::surface_cache::p1::FaceContainment;
 use crate::surface::trim_srf_cache::TrimSrfCache;
+use crate::topology::vertex::SeamRole;
+use crate::topology::{Brep, FaceId, VertexId};
 use crate::EntityRef;
 
 use super::p1::missing_defect;
@@ -94,7 +97,8 @@ pub struct BoundaryEdge<O> {
     /// curve meets it only where the curve's own reach does (docs/booleans.md, "Seams and
     /// poles"). The seam's ends that do bound material (a vertex with an edge that is no
     /// seam of the face; not a pole) are given, each with its point and its tolerance: a
-    /// curve meets such a vertex within both tolerances.
+    /// curve meets such a vertex by the coincidence rule, within the larger of the two
+    /// tolerances.
     pub seam: Option<SeamEnds>,
 }
 
@@ -102,6 +106,14 @@ pub struct BoundaryEdge<O> {
 /// and its tolerance; `None` for an end that is a pole or missing
 /// ([`BoundaryEdge::seam`]).
 pub type SeamEnds = [Option<(Point3, f64)>; 2];
+
+/// Fork (spareware-co-op/solidcore): an end vertex of an edge, with its point and its
+/// tolerance.
+type EdgeEnd = (VertexId, Point3, f64);
+
+/// Fork (spareware-co-op/solidcore): the B-rep of an edge and of a face, the face, and the
+/// edge's end vertices (`CurveClassification::edge_ends_on_face`).
+type EdgeEndsOnFace<'g> = (&'g Brep, FaceId, Vec<EdgeEnd>);
 
 /// A vertexuse and its vertex, with its computed UV point.
 #[derive(Debug, Clone, Copy)]
@@ -630,6 +642,18 @@ impl<O: ClassObject> CurveClassification<O> {
                 }
                 solutions = kept;
             }
+            if edge.seam.is_none() {
+                solutions = self.runs_held_to_seam_ends(
+                    k,
+                    geometry,
+                    working,
+                    target,
+                    edge,
+                    source_zone,
+                    tolerance,
+                    solutions,
+                )?;
+            }
             if let (true, Some(seam_ends)) = (narrowed, edge.seam) {
                 // A stretch along the seam that the intersector reports only within the
                 // band of both tolerances stands where an enclosure proves every point of
@@ -683,6 +707,137 @@ impl<O: ClassObject> CurveClassification<O> {
             }
         }
         Ok((solutions, tolerance))
+    }
+
+    /// Fork (spareware-co-op/solidcore): `solutions`, those of `edge`, an edge of the face that
+    /// is no seam of it, held to the coincidence rule at a vertex where a seam of the face ends
+    /// on the edge ([`SeamRole::End`]). The curve meets that vertex only within the larger of
+    /// the two tolerances (`intersect_vertices_in`, p5.rs), so a run along the edge with one end
+    /// on the vertex stands only where the curve reaches the vertex so. Elsewhere the run is the
+    /// curves' crossing within it, solved from its other end, or nothing where they do not cross
+    /// within `tolerance`. The intersector's coincidence check takes the edge's chart end at the
+    /// vertex as on the curve within the sum of the tolerances: a curve passing 1.42e-5 to 2e-5
+    /// from the vertex and crossing the edge at 45 degrees 2.4e-5 along it ran "along" the edge
+    /// to the vertex, its piece took the edge for the face it lies on, and the cut came out
+    /// empty (docs/booleans.md, "Seams and poles").
+    #[allow(clippy::too_many_arguments)]
+    fn runs_held_to_seam_ends(
+        &self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        working: &Curve,
+        target: &Curve,
+        edge: &BoundaryEdge<O>,
+        source_zone: f64,
+        tolerance: f64,
+        solutions: Vec<Solution<O>>,
+    ) -> Result<Vec<Solution<O>>> {
+        // (#18705) a face known to have no seam has no seam's end either
+        if self.face_known_seam_free() {
+            return Ok(solutions);
+        }
+        // the edge's end vertices on the face, found at the first run
+        let mut ends_on_face = None;
+        let mut kept = Vec::new();
+        for s in solutions {
+            if s.solution_type != SolutionType::RangeOfValues {
+                kept.push(s);
+                continue;
+            }
+            if ends_on_face.is_none() {
+                ends_on_face = Some(self.edge_ends_on_face(geometry, edge)?);
+            }
+            let Some(Some((brep, face, vertices))) = &ends_on_face else {
+                kept.push(s);
+                continue;
+            };
+            let first = (s.start.param(0)?, s.start.param(1)?);
+            let last = (s.end.param(0)?, s.end.param(1)?);
+            let on_vertex = |e: f64| -> Result<Option<EdgeEnd>> {
+                let p = target.evaluate_point(k, e)?;
+                Ok(vertices.iter().copied().find(|&(_, c, zone)| {
+                    let size = p.max_dimension().max(c.max_dimension());
+                    within_coincidence_tol(k, p.distance(c), zone, edge.zone_tol_3d, size)
+                }))
+            };
+            let (at_first, at_last) = (on_vertex(first.1)?, on_vertex(last.1)?);
+            // a run with neither or both ends on an end of the edge keeps the intersector's word
+            let ((Some((vertex, point, zone)), None) | (None, Some((vertex, point, zone)))) =
+                (at_first, at_last)
+            else {
+                kept.push(s);
+                continue;
+            };
+            k.work_counters.add_seam_test();
+            if crate::topology::vertex::seam_role(brep, vertex, *face)? != SeamRole::End {
+                kept.push(s);
+                continue;
+            }
+            let dropped = working.drop_point(
+                k,
+                &self.interval(),
+                point,
+                None,
+                tolerance,
+                None,
+                SolverOperation::Minimize,
+            )?;
+            let size = point.max_dimension();
+            if dropped.success
+                && within_coincidence_tol(k, dropped.distance, source_zone, zone, size)
+            {
+                kept.push(s);
+                continue;
+            }
+            // the curves' crossing, solved from where the run leaves the vertex's ball
+            let (t, e) = if at_first.is_some() { last } else { first };
+            let on_curve = Extent1d::from_min_max(min2(first.0, last.0), max2(first.0, last.0));
+            let on_edge = Extent1d::from_min_max(min2(first.1, last.1), max2(first.1, last.1));
+            let crossing =
+                local_curve_intersect(k, working, &on_curve, target, &on_edge, tolerance, t, e)?;
+            if let Some(c) = crossing {
+                let mut single = s;
+                single.solution_type = SolutionType::SingleValue;
+                *single.start.param_mut(0)? = c.my_param;
+                *single.start.param_mut(1)? = c.other_param;
+                single.start.solution_value = c.deviation;
+                single.end = single.start;
+                kept.push(single);
+            }
+        }
+        Ok(kept)
+    }
+
+    /// Fork (spareware-co-op/solidcore): the B-rep of `edge` and of the classification's face,
+    /// that face, and the edge's end vertices, each with its point and its tolerance; `None`
+    /// where the adapter resolves either to no topology or the two lie in different B-reps.
+    fn edge_ends_on_face<'g>(
+        &self,
+        geometry: &'g impl ClassGeometry<O>,
+        edge: &BoundaryEdge<O>,
+    ) -> Result<Option<EdgeEndsOnFace<'g>>> {
+        let Some(face) = self.face() else {
+            return Ok(None);
+        };
+        let (Some((brep, EntityRef::Edge(e))), Some((face_brep, EntityRef::Face(f)))) = (
+            geometry.topology_entity(edge.edge),
+            geometry.topology_entity(face),
+        ) else {
+            return Ok(None);
+        };
+        if !std::ptr::eq(brep, face_brep) {
+            return Ok(None);
+        }
+        let (start, end) = crate::topology::edge::start_end_vertices(brep, e)?;
+        let mut vertices = Vec::new();
+        for v in [start, end].into_iter().flatten() {
+            vertices.push((
+                v,
+                crate::topology::vertex::point(brep, v)?,
+                crate::topology::vertex::tolerance(brep, v)?,
+            ));
+        }
+        Ok(Some((brep, f, vertices)))
     }
 
     /// Intersects a 2D source with a face's trim vertices and curves. A valid trim
