@@ -1,0 +1,58 @@
+# Scratch: which commit of the maths through libm and its fixes first fails
+# a_union_of_overlapping_collars_keeps_both_input_bodies (never merged; the branch is
+# deleted after). Each job runs that one test at one commit.
+name: same maths isolate i2
+on:
+  push:
+    branches: ['probe/same-maths-i2*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+jobs:
+  at:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: seam-fix-clib, sha: 92e610edfa458e7cf63e9cb9609c3a459607f461 }
+          - { name: libm-alone, sha: 191b3f44c0df46dd0caa225c17d0f09ae6376228 }
+          - { name: merge-M, sha: 32de473f2afc6162b0dbf482b589c9cc0241d793 }
+          - { name: trims-d0855929, sha: d0855929789f8308015987af5a7c64c424be8344 }
+          - { name: p8-67d3ca51, sha: 67d3ca517abeed0395f2c6f4a6809548b7668400 }
+          - { name: final-E, sha: 81336090d27891d8ad8bcdc2740ed453226d65da }
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          fetch-depth: 0
+      - run: git log -1 --format='%H %s'
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: cargo test --profile goldens -p solidcore-ops --test boolean --no-run
+      - name: The collars union
+        shell: bash
+        env:
+          RUST_BACKTRACE: "1"
+        run: |
+          set +e -o pipefail
+          cargo test --profile goldens -p solidcore-ops --test boolean a_union_of_overlapping_collars_keeps_both_input_bodies -- --nocapture --exact 2>&1 | tee out.txt | tail -60
+          echo "exit $?"
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i2-${{ matrix.name }}
+          path: out.txt
