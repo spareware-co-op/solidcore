@@ -1,0 +1,47 @@
+# Scratch: the curved strip test's runs on the libm fault fixes (FIX) with a 1e-6 run, its
+# checks' quantities printed; never merged, the branch is deleted after.
+name: same maths strip probe
+on:
+  push:
+    branches: ['probe/same-maths-t3']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+      - name: Put the probe in
+        run: |
+          cp probe/curved_strip.rs crates/solidcore/src/boolean/topology_intersector/curved_strip.rs
+          git status --short
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Run
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          SC_PROBE=1 cargo nextest run -p solidcore --lib --cargo-profile goldens --no-fail-fast --no-capture -E 'test(=boolean::topology_intersector::curved_strip::tests::the_strip_drop_keeps_the_curve_when_a_check_refuses)' > strip.txt 2>&1
+          echo "exit $?"
+          grep -E 'PROBE-STRIP|PASS|FAIL|panicked' strip.txt | cut -c1-300 | head -200
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t3
+          path: '*.txt'
