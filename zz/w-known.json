@@ -1,0 +1,13 @@
+{
+  "intersect.topology_solver_p1": {
+    "gen2244": "spareware-co-op/spareware#1537: at solver tolerance 0 the ellipse's drop test rejects any distance above 0 exactly, where its final acceptance allows the kernel's scaled zero (about 2.1e-12), so whether the line's crossing at the arc end is found is decided by the arc end's last bit: one crossing at distance 0 with libm's maths, none with the C library's, whose arc end lies 2.5e-16 off the line"
+  },
+  "intersect.topology_solver_p2": {
+    "analytic_face_cone_x_6_3": "spareware-co-op/spareware#1537: Minimize reports d = 1.0 at t = 1 against the cone's top rim, where the true minimum is 0.2886751 at t = 0.25 against the bottom rim; every u on the top rim is equally far, so the reported u (0.4296875 with the C library's maths, 0.0703125 with libm's) is set by the cone's last bits",
+    "analytic_face_cone_x_7_3": "spareware-co-op/spareware#1537: as analytic_face_cone_x_6_3 (entry 7, the same curve, cone and Minimize): d = 1.0 at t = 1 where the true minimum is 0.2886751 at t = 0.25, and the free u on the top rim is set by the cone's last bits"
+  },
+  "surface.surface_approximate": {
+    "gen0050": "spareware-co-op/spareware#1537: fails (status 1001) with either maths, and achieved_tol (3.7148 with the C library's maths, 3.7179 with libm's, against 3.86e-6) is the running maximum over each row's samples up to its first miss, not a measure of the fit, so it moves with the last bits; a deviation of 3.7 on a sphere of radius about 4.2 also shows the last pass's fit is grossly wrong somewhere",
+    "gen0080": "spareware-co-op/spareware#1537: as gen0050: fails (status 1001) with either maths, and achieved_tol (799 with the C library's maths, 1316 with libm's, against 1.39e-6) is the running maximum over each row's samples up to its first miss, not a measure of the fit; a deviation of that size on a surface of size 7 shows the last pass's fit is grossly wrong somewhere"
+  }
+}

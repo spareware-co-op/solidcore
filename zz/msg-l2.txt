@@ -1,0 +1,29 @@
+goldens: the cases the maths through libm moves, blessed one by one
+
+818 cases in 65 units move with libm's last bits (191b3f44, the maths through libm).
+Each is blessed with its own line in crates/goldens/blessings/same-maths-through-libm.tsv:
+unit, case, kind, verdict (M: the maths; C: a code change of this branch) and cause. The
+kind is the sort every moved case went through: run on the other build's inputs, does it
+agree (a-AGREE 206: the case's generated inputs moved with the maths, and the C library
+build on the new inputs gives the new line within the goldens' agreement rule;
+a-DISAGREE 10: it does not), and on the same inputs is every moved float within 1e-9 S
+plus the unit's floor, S the size of the quantity (b-PASS 410), or not (b-FAIL 151),
+or did something not a float move: an integer, error, topology or array length
+(b-STRUCTURAL 41). Each a-DISAGREE, b-FAIL and b-STRUCTURAL case was read against the
+code (topology.edgeuse_p1's 100 as one family, from a probe of every sampled gap), and
+its cause is that reading; an a-AGREE or b-PASS line carries the sort's own
+result. The file's one C line is gen0391, blessed alone in the commit before.
+
+Five cases are not blessed: their result is weak with either maths, so each is listed in
+expected/known_failing.json with what is wrong (spareware-co-op/spareware#1537) and
+loses its golden line: intersect.topology_solver_p1 gen2244,
+intersect.topology_solver_p2 analytic_face_cone_x_6_3 and analytic_face_cone_x_7_3,
+surface.surface_approximate gen0050 and gen0080.
+
+Every other line stays byte for byte, a legacy line without its input fingerprint (the
+harness's bless would add one to every line of a blessed unit; that is left to the
+unit's next bless, so this diff is the blessed cases alone). With this commit every unit
+passes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Van <25638713+Vanman989@users.noreply.github.com>

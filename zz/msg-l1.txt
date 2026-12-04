@@ -1,0 +1,23 @@
+goldens: proto_topology_p2 gen0391 keeps curve0 whole when UpdateEdges fails
+
+Re-pinned with its own reason: a code change of this branch (1471da4a), not the maths.
+
+Op [106,1,7,2,7,8,1] of topology.proto_topology_p2's gen0391 is UpdateEdges on ed0,
+whose definition holds curve0 and the UV curve curve1 (natural interval
+[0.3254895761206624, 4.073055525084496]). It splits ed0 at 4.858138918875927, and
+trimming curve1 to that value fails with ParameterOutside, before and after, so the
+status is unchanged. The old update_edges trimmed curve0 to [2.3075420067435806,
+4.858138918875927] first and then failed on curve1, so the failed op left curve0
+shortened and ed1, which shares curve0 on [2.3075, 6.1890], running 1.33 past its curve.
+Since 1471da4a, trim_ed_curves finds the one interval with common_trim_interval, which
+trims copies, and fails before any curve is touched: curve0 stays whole. Only curve0's
+dump moves: its interval end 4.858138918875927 -> 6.188954413364387, its samples at
+t = 1/4 to 1 by up to 2.32, and its end point to (6.647560653419799, -2.755163251631884,
+-1.314390639944837), exactly its last control point. The new line is right: a failed op
+leaves its curves as they were.
+
+1471da4a's message left this side effect on the error path out, and the golden line was
+not re-pinned with it; this commit records both.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Van <25638713+Vanman989@users.noreply.github.com>

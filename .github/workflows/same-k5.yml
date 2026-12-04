@@ -1,0 +1,103 @@
+# Scratch: the goldens the maths through libm moves, blessed case by case on J2 (zz/apply.py:
+# each listed case takes the bless's line, every other line stays byte for byte, the five weak
+# cases go to known_failing.json), checked against the files a runner's earlier bless gave,
+# then every unit run; on a pass the two commits are pushed as a new branch. Never merged; the
+# branch is deleted after.
+name: same maths bless
+on:
+  push:
+    branches: ['probe/same-maths-k5*']
+permissions:
+  contents: write
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "4"
+  SOLIDCORE_REQUIRE_UPSTREAM: "1"
+  J: 1f30a57b729603e420247b3154562044f01e1a5c
+jobs:
+  bless:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.J }}
+      - uses: actions/checkout@v4
+        with:
+          path: probe-src
+          persist-credentials: false
+      - name: Upstream sources (TestFiles)
+        uses: ./.github/actions/upstream
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: cargo build --profile goldens -p goldens
+      - name: The moved units blessed into a copy
+        shell: bash
+        run: |
+          set -uo pipefail
+          cp -r crates/goldens/expected expected-orig
+          cp -r crates/goldens/expected goldens-bless
+          args=()
+          while read -r u; do args+=(--unit "$u"); done < probe-src/zz/units.txt
+          echo "${#args[@]} args"
+          bin/goldens/goldens "${args[@]}" --bless --goldens-dir "$GITHUB_WORKSPACE/goldens-bless" --jobs 0 --no-report > bless.txt 2>&1
+          echo "bless exit $?"
+          tail -3 bless.txt
+      - name: L1, the code change's case alone
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name Van
+          git config user.email 25638713+Vanman989@users.noreply.github.com
+          python3 -I probe-src/zz/apply.py expected-orig goldens-bless crates/goldens/expected probe-src/zz/blessed.tsv probe-src/zz/w-known.json C
+          git status --short --untracked-files=no
+          sha256sum -c probe-src/zz/l1.sha256
+          test "$(git status --short --untracked-files=no -- crates/goldens | wc -l)" = 1
+          git commit -q -F probe-src/zz/msg-l1.txt -- crates/goldens/expected
+          git show --stat --format='%H %s' HEAD | tail -3
+      - name: L2, the maths' cases, the weak five to known_failing.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I probe-src/zz/apply.py expected-orig goldens-bless crates/goldens/expected probe-src/zz/blessed.tsv probe-src/zz/w-known.json C,M
+          mkdir -p crates/goldens/blessings
+          cp probe-src/zz/blessed.tsv crates/goldens/blessings/same-maths-through-libm.tsv
+          sha256sum -c --quiet probe-src/zz/l2.sha256
+          git add crates/goldens/expected crates/goldens/blessings
+          test "$(git status --short --untracked-files=no -- crates/goldens | wc -l)" = 69
+          git commit -q -F probe-src/zz/msg-l2.txt
+          git show --stat --format='%H %s' HEAD | tail -3
+          git diff --numstat HEAD~2 | awk '{a += $1; d += $2} END {print "lines added " a ", removed " d}'
+      - name: Every unit, on the blessed goldens
+        shell: bash
+        run: |
+          set -uo pipefail
+          bin/goldens/goldens --all --goldens --jobs 0 --no-report > all.txt 2>&1
+          rc=$?
+          echo "exit $rc"
+          tail -4 all.txt
+          grep -c '^FAIL' all.txt || true
+          grep '^FAIL' all.txt | head -20 || true
+          test "$rc" = 0
+      - name: Push the two commits as a new branch (never forced)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git log --format='%H %P %s' -3
+          git push origin HEAD:refs/heads/bless/same-maths
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bless-k5
+          path: |
+            bless.txt
+            all.txt
+          if-no-files-found: ignore
