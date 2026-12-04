@@ -12,7 +12,7 @@ env:
   CARGO_TERM_COLOR: never
   CARGO_BUILD_JOBS: "3"
   SOLIDCORE_REQUIRE_UPSTREAM: "1"
-  J: 5e7bc53a27e00406016b9ff762edabde1cdf235c
+  J: 1f30a57b729603e420247b3154562044f01e1a5c
 jobs:
   lint:
     runs-on: ubuntu-24.04
