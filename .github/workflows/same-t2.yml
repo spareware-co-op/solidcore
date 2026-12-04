@@ -1,0 +1,101 @@
+# Scratch: the setback search's margin (#1513) checked on the libm fault fixes (FIX): fmt,
+# clippy, the setback unit tests, the blend tests, the r3 box corner's refusal probed (each
+# certificate's worst coefficient in slacks), and that refusal's test against the old search;
+# never merged, the branch is deleted after.
+name: same maths setback margin
+on:
+  push:
+    branches: ['probe/same-maths-t2']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  FIX: 3a6afc59bf9d446ecce79a99d8e2d48ddf66fe77
+  SB: crates/solidcore/src/blend
+  REFUSAL: test(=issue_2365_nxn_setback_corners::every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds)
+jobs:
+  clean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: git diff --stat "$FIX" HEAD || true
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy of the changed crate
+        run: cargo clippy -p solidcore --all-targets -- -D warnings
+      - name: The setback unit tests
+        run: cargo nextest run -p solidcore --lib --no-fail-fast -E 'test(/blend::blend_setback::/)'
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Put the probes in
+        run: |
+          cp probe/certify.rs $SB/blend_setback/certify.rs
+          cp probe/scale.rs $SB/blend_setback/scale.rs
+          cp probe/corner_setback.rs $SB/blend_corner/setback.rs
+          git status --short
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Build
+        env:
+          CARGO_BUILD_JOBS: "3"
+          CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+        run: cargo nextest run -p solidcore --lib --test blend --cargo-profile goldens --no-run
+      - name: The r3 box corner's refusal, probed
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          SC_PROBE=1 cargo nextest run -p solidcore --test blend --cargo-profile goldens --no-fail-fast --no-capture -E "$REFUSAL" > setback.txt 2>&1
+          echo "exit $?"
+          grep -E 'PROBE-(CC|SB)|PASS|FAIL|panicked' setback.txt | cut -c1-300 | head -150
+          true
+      - name: The blend tests and the setback lib tests (with the grid gate)
+        shell: bash
+        env:
+          CARGO_BUILD_JOBS: "3"
+          CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+        run: |
+          set +e -uo pipefail
+          cargo nextest run -p solidcore --lib --test blend --cargo-profile goldens --no-fail-fast --run-ignored all -E 'binary(blend) | test(/blend::/)' > blend.txt 2>&1
+          echo "exit $?"
+          grep -E '^\s+(FAIL|SIGSEGV|TIMEOUT)|Summary|panicked' blend.txt | cut -c1-300 | head -80
+          true
+      - name: The refusal's test against the old search
+        shell: bash
+        env:
+          CARGO_BUILD_JOBS: "3"
+          CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+        run: |
+          git checkout "$FIX" -- "$SB"
+          git status --short
+          set +e
+          cargo nextest run -p solidcore --test blend --cargo-profile goldens --no-fail-fast -E "$REFUSAL" > old.txt 2>&1
+          rc=$?
+          set -e
+          grep -E 'PASS|FAIL|panicked' old.txt | cut -c1-300 | head -20
+          if [ "$rc" -eq 0 ]; then echo "UNEXPECTED: the refusal's test passes on the old search"; exit 1; fi
+          echo "the refusal's test fails on the old search, as it should"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t2
+          path: '*.txt'
