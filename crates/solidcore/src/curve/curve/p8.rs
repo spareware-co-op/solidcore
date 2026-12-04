@@ -4794,6 +4794,18 @@ mod tests {
         assert_eq!(out.len(), 2);
         assert_eq!(out[1].start.parameters[..2], [0.4, 0.4]);
 
+        // a point solution beyond is read at its start: its end is no place of it (a range
+        // the solve turns into a point keeps the range's end), here the curves' start, where
+        // they are 4e-3 apart. Within the tolerance up to that point's start, the point
+        // between is inside a longer stretch and is kept
+        let inside = run(
+            &a,
+            &b,
+            &[point([0.39, 0.39], 5e-5), point([0.4, 0.4], 8e-4), range],
+        );
+        assert_eq!(inside.len(), 3);
+        assert_eq!(inside[2].start.parameters[..2], [0.5, 0.5]);
+
         // curves tiny beside the tolerance stay within it everywhere: a point that does not
         // continue the range in both parameters (past it in one, inside or at its end in the
         // other) is still kept, and one that does joins it
@@ -4804,6 +4816,12 @@ mod tests {
             assert_eq!(run(&a, &b, &[range, point(t, 5e-4)]).len(), 2, "{t:?}");
         }
         assert_eq!(run(&a, &b, &[range, point([0.6, 0.6], 5e-4)]).len(), 1);
+        // a range holding b's parameter still (its near end is not strictly between the
+        // point and its far end there) is continued by no point, on either side of it in b
+        let still = sol(SolutionType::RangeOfValues, [0.2, 0.5], [0.5, 0.5]);
+        for t in [[0.6, 0.4], [0.6, 0.6]] {
+            assert_eq!(run(&a, &b, &[still, point(t, 5e-4)]).len(), 2, "{t:?}");
+        }
     }
 
     #[test]
