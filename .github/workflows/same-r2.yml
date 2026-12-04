@@ -1,0 +1,73 @@
+# Scratch: read probe r2 (never merged; the branch is deleted after). Every golden case main
+# named, read from the second sort's artifacts (run G3): the full stored, new and cross lines
+# and what in them moved; topology.api_files' moved binary files read and written as ASCII
+# by the Rust reader and writer, so their doubles can be read as text.
+name: same maths read r2
+on:
+  push:
+    branches: ['probe/same-maths-r2*']
+permissions:
+  contents: read
+  actions: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  SOLIDCORE_REQUIRE_UPSTREAM: "1"
+  LIBM: 81336090d27891d8ad8bcdc2740ed453226d65da
+  G3: "47307571177"
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.LIBM }}
+      - uses: actions/checkout@v4
+        with:
+          path: probe-src
+      - name: Upstream sources (TestFiles)
+        uses: ./.github/actions/upstream
+      - name: Put the probe in
+        run: |
+          cp probe-src/probe/api_files.rs crates/goldens/src/units/topology_api_files.rs
+          git status --short && git log -1 --format='%H %s'
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: cargo test --profile goldens -p goldens --lib --no-run
+      - name: Wait for the sort run, then take its artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run watch "$G3" -R "$GITHUB_REPOSITORY" --interval 60 > /dev/null || true
+          gh run view "$G3" -R "$GITHUB_REPOSITORY" --json status,conclusion
+          for a in sort-libm sort-clib sort-cross sort-read; do
+            gh run download "$G3" -R "$GITHUB_REPOSITORY" -n "$a" -D "art/$a"
+          done
+          ls art/*
+      - name: Read
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          python3 probe-src/probe/read2.py art crates/goldens/expected read
+          python3 probe-src/probe/bins.py extract art crates/goldens/expected bins
+          PROBE_BIN_DIR=$GITHUB_WORKSPACE/bins cargo test --profile goldens -p goldens --lib zz_probe_binary_as_ascii -- --nocapture > read/probe-bin.txt 2>&1
+          echo "probe exit $?"; grep -c '^PROBE-BIN' read/probe-bin.txt
+          python3 probe-src/probe/bins.py diff bins read/binary-as-ascii.txt
+          cp art/sort-read/counts.txt read/
+          ls -la read
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r2-read
+          path: read
+          if-no-files-found: ignore
