@@ -482,7 +482,7 @@
 {"case":"gen0350","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,1.0,0.0,0.0,0.0,0.0,0.0]}}
 {"case":"gen0351","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":32}}}
 {"case":"gen0352","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0]}}
-{"case":"gen0353","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],[126.03212586702234,126.03212586702234,8514.582912035641]],"n":2669}}}
+{"case":"gen0353","deferred":null,"error":null,"input_hash":"4f9879968bd22b39","ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],[130.27206845584263,130.27206845584263,8640.913977118915]],"n":2669}}}
 {"case":"gen0354","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":135}}}
 {"case":"gen0355","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":104}}}
 {"case":"gen0356","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[29166.94827077631,60188419.01748024,107469314.28124768]],"n":136}}}
@@ -1145,7 +1145,7 @@
 {"case":"gen1013","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}}
 {"case":"gen1014","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":105}}}
 {"case":"gen1015","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0]}}
-{"case":"gen1016","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],[226.699997575022,226.699997575022,8098.713214601486]],"n":839}}}
+{"case":"gen1016","deferred":null,"error":null,"input_hash":"a4468827ff43555f","ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],[181.00778022351287,181.00778022351287,4827.827310971324]],"n":1079}}}
 {"case":"gen1017","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,0.0]}}
 {"case":"gen1018","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}}
 {"case":"gen1019","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,1.0,0.0,0.0,0.0,0.0,0.0]}}
@@ -1211,7 +1211,7 @@
 {"case":"gen1079","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0]}}
 {"case":"gen1080","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}}
 {"case":"gen1081","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":55}}}
-{"case":"gen1082","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[29403.639281031676,42964641.08171147,53732389.046687424]],"n":189}}}
+{"case":"gen1082","deferred":null,"error":null,"input_hash":"a42b3597fda06edb","ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[29401.639281031676,42964641.08171147,53732353.046687305]],"n":189}}}
 {"case":"gen1083","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0]}}
 {"case":"gen1084","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":31}}}
 {"case":"gen1085","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[36211402.09415682,259684394.78588971,1639667932.5332506]],"n":165}}}
@@ -1331,7 +1331,7 @@
 {"case":"gen1199","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":43}}}
 {"case":"global_bspline","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"]],"n":464}}}
 {"case":"global_cone_tilted","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"]],"n":404}}}
-{"case":"global_cylinder_class","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],[0.0007994001229667761,0.0007994001229667761,0.0011991001760261381]],"n":770}}}
+{"case":"global_cylinder_class","deferred":null,"error":null,"input_hash":"7fbc3f109d27c190","ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"],[0.0007994001244079332,0.0007994001244079332,0.0011991001750050359]],"n":770}}}
 {"case":"global_extrusion_skew","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"]],"n":464}}}
 {"case":"global_plane_oblique","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"],["-inf","inf","-inf"],["-inf","inf","-inf"]],"n":674}}}
 {"case":"global_plane_seam","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":56}}}

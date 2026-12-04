@@ -229,7 +229,7 @@
 {"case":"gen0212","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[12.337062248121875,0.0]}}
 {"case":"gen0213","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0]}}
 {"case":"gen0214","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0]}}
-{"case":"gen0215","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[-10.643187131284073,-2.029174437843322,-4.1952578160969,11.283431718355336,-34.085697117111835,6.318521694967885,0.11810080828675859,0.03779628072326065,-0.007006358676441083,-4.014938335964161e-34,-7.461206818686366e-19,-4.02499901127847e-18]}}
+{"case":"gen0215","deferred":null,"error":null,"input_hash":"cf534d6ce07a38a9","ints":{"status":[0]},"topology":null,"values":{"out":[-10.643187131284073,-2.029174437843322,-4.1952578160969,11.28343171835535,-34.085697117111835,6.318521694967892,0.11810080828675863,0.03779628072326071,-0.007006358676441077,-3.856372903217102e-34,7.644303918531425e-19,4.123771993150328e-18]}}
 {"case":"gen0216","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[-55.86191767635732,9.327453728773023,-29.016028979080005,21.531638644035496,-70.50322970582559,-23.929923500423783,0.34166021478589503,1.9176277980724457]}}
 {"case":"gen0217","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[[28.613416191889797,"inf","NaN"]],"n":48}}}
 {"case":"gen0218","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[[3410.567329292551,5872.693373052334,56703.4203103348]],"n":19}}}

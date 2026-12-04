@@ -4459,7 +4459,7 @@
 {"case":"r3_25668_ep_cylb_far_in_0.5_1.0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[100000.9893457369,-100000.14558507092,30001.0],"status":[1000.0]}}
 {"case":"r3_25669_ts_cylb_far_in_0.5_1.0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[-61.50126316452696,1.0],"status":[1000.0]}}
 {"case":"r3_25676_ts_cylb_far_in_1.0_1.0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[-32.35153527269904,1.0],"status":[1000.0]}}
-{"case":"r3_25685_ev_cylb_far_in_-0.1_1.1_110000","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[100000.8,-100000.6,30001.1,0.0,0.0,1.0,0.5658991924283328,0.7545322566002142,3.637978807091713e-12,0.0,0.0,0.0],"status":[1000.0]}}
+{"case":"r3_25685_ev_cylb_far_in_-0.1_1.1_110000","deferred":null,"error":null,"input_hash":"2fc53ae44f4da812","ints":{},"topology":null,"values":{"build":[1000.0],"out":[100000.8,-100000.6,30001.1,0.0,0.0,1.0,0.5658991924574366,0.7545322566002142,0.0,0.0,0.0,-3.637978807091713e-12],"status":[1000.0]}}
 {"case":"r3_25697_ts_cylb_far_in_1e-12_0.999999999999","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[-90.0,0.999999999999],"status":[1000.0]}}
 {"case":"r3_25767_inv_cylb_far_in_0.0_[100000.6, -99999.2, 30000.0]","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[-1.6677859093761072e-10,0.0,4.0],"status":[1000.0]}}
 {"case":"r3_25768_invg_cylb_far_in_0.0_[100000.6, -99999.2, 30000.0]","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[-1.6677859093761072e-10,0.0,4.0],"status":[1000.0]}}
@@ -19009,10 +19009,10 @@
 {"case":"review_cylb_part_iso0_1.0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[12.0,"inf","NaN"]],"n":41},"status":[1000.0]}}
 {"case":"review_cylb_part_iso0_1.3","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[12.0,"inf","NaN"]],"n":41},"status":[1000.0]}}
 {"case":"review_cylb_part_iso1_-0.2","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[],"status":[1001.0]}}
-{"case":"review_cylb_part_iso1_0.0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[15.868238913561445,"inf","NaN"]],"n":57},"status":[1000.0]}}
-{"case":"review_cylb_part_iso1_0.37","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[15.868238913561445,"inf","NaN"]],"n":57},"status":[1000.0]}}
-{"case":"review_cylb_part_iso1_1.0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[15.868238913561445,"inf","NaN"]],"n":57},"status":[1000.0]}}
-{"case":"review_cylb_part_iso1_1.3","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[15.868238913561445,"inf","NaN"]],"n":57},"status":[1000.0]}}
+{"case":"review_cylb_part_iso1_0.0","deferred":null,"error":null,"input_hash":"bc40d5a343d7b546","ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[15.868238913561441,"inf","NaN"]],"n":57},"status":[1000.0]}}
+{"case":"review_cylb_part_iso1_0.37","deferred":null,"error":null,"input_hash":"21ce791c6d976df4","ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[15.868238913561441,"inf","NaN"]],"n":57},"status":[1000.0]}}
+{"case":"review_cylb_part_iso1_1.0","deferred":null,"error":null,"input_hash":"b3ebcf44197aecd9","ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[15.868238913561441,"inf","NaN"]],"n":57},"status":[1000.0]}}
+{"case":"review_cylb_part_iso1_1.3","deferred":null,"error":null,"input_hash":"f0cd85f2fc00460c","ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[15.868238913561441,"inf","NaN"]],"n":57},"status":[1000.0]}}
 {"case":"review_cylb_part_isoc0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[14305.485322141329,14315.998164374778,30219.842876940413]],"n":36},"status":[1000.0]}}
 {"case":"review_cylb_part_isoc0_big","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[14305.485322141329,14315.998164374778,30219.842876940413]],"n":36},"status":[1000.0]}}
 {"case":"review_cylb_part_isoc1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[[14303.248044804517,14313.760887037966,30179.57188487783]],"n":36},"status":[1000.0]}}

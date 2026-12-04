@@ -326,7 +326,7 @@
 {"case":"gen0298","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[48.76562382892134,0.3520461273355452,0.795014907002311,1.0,0.0]}}
 {"case":"gen0299","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.3017033449814914,0.9262457190353076,0.0,1.0,0.0]}}
 {"case":"gen0300","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[["-inf","inf","-inf"]],"n":71}}}
-{"case":"gen0301","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0]}}
+{"case":"gen0301","deferred":null,"error":null,"input_hash":"f20c40244ba24bf9","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,0.0,0.0,9.854105191590651e-18,0.0,1.0,1.0]}}
 {"case":"gen0302","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[3.744118828865591,0.17101304028979936,0.766171045562924,1.0,0.0]}}
 {"case":"gen0303","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,2.0,2.0,0.0,1.0,0.0005902224371758437,3.2020319408954943,3.2019954327311906]}}
 {"case":"gen0304","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.7671824754646164,0.0042779726331407635]}}
@@ -361,7 +361,7 @@
 {"case":"gen0333","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[71.11040099958036,0.557073380976116,1.0,0.0,0.0]}}
 {"case":"gen0334","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.46775387191660084,1.0285049357671612]}}
 {"case":"gen0335","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.08852206316563918,11.083157937424128]}}
-{"case":"gen0336","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,1.0,1.0,2.0,-1.0,5.209489640627592e-7,0.6515147034719353,0.0]}}
+{"case":"gen0336","deferred":null,"error":null,"input_hash":"80ce90ac19d289da","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,1.0,1.0,2.0,-1.0,5.209489623111724e-7,0.6515147034719355,0.0]}}
 {"case":"gen0337","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.4684644424874804,-3.4928093495732937,-4.773361560954462,-0.3156561402085126,0.0,0.9488736486743974,0.0]}}
 {"case":"gen0338","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,0.00001261634611902465,0.17408403392076485,0.174082362674125,0.000012252197201324969,0.23506020376041367,0.23505823399063216]}}
 {"case":"gen0339","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.0]}}
@@ -726,7 +726,7 @@
 {"case":"gen0698","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.0]}}
 {"case":"gen0699","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[["-inf","inf","-inf"]],"n":71}}}
 {"case":"gen0700","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[["-inf","inf","-inf"]],"n":101}}}
-{"case":"gen0701","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[9.567313315317506e-6,0.6532869827214393,0.6532869827214393,1.0,0.0]}}
+{"case":"gen0701","deferred":null,"error":null,"input_hash":"ddb988763afaddac","ints":{"status":[0]},"topology":null,"values":{"out":[9.56731331559951e-6,0.2908455181415962,0.2908455181415962,1.0,0.0]}}
 {"case":"gen0702","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.1393125201373333,1.2308498339047318,0.24083890993824789,0.7391498611407648,-0.6691419437722123,-0.0768540295647141,5.551115123125783e-17]}}
 {"case":"gen0703","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.9748527348819815,0.0,0.21264864716141307,0.0,0.0]}}
 {"case":"gen0704","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,5.09054325452302e-6,-3.2756945646995925,-3.2756938209627093,5.303414827052633e-6,0.05218520726079445,0.05218520726079445]}}
@@ -1034,7 +1034,7 @@
 {"case":"gen1006","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[4.295403746180116,-0.6256293808581372,1.3326756212110134,9.411558448137304,5.932692481649755,3.925591210801011]}}
 {"case":"gen1007","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0]}}
 {"case":"gen1008","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.0]}}
-{"case":"gen1009","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0]}}
+{"case":"gen1009","deferred":null,"error":null,"input_hash":"3d746efda8083280","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,9.305364597889227e-16,0.0,1.333210047517922e-17,0.0,1.0,1.0]}}
 {"case":"gen1010","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.03274159384038754,0.05618349621718041,0.0,0.0,0.0]}}
 {"case":"gen1011","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[-0.4593683888489237,-2.767437460974322,-1.61011476967123,0.4879512836288229,-1.3117056980139035,-0.9274266755388021]}}
 {"case":"gen1012","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,1.0,1.0,0.0,-1.0,2.220446049250313e-16,-0.7986876741071918,0.0]}}
@@ -1220,7 +1220,7 @@
 {"case":"gen1192","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0]}}
 {"case":"gen1193","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[[-95.8763011040941,260.1702590160707,-878.5143546731323]],"n":21}}}
 {"case":"gen1194","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,6.148317565985813,6.148317565985813,0.0,0.0]}}
-{"case":"gen1195","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,-6.914787164787036,4.644076698535199,5.12826372131527,5.551115123125783e-17,0.19248334288039812,-0.9813002408608626,8.881784197001252e-16]}}
+{"case":"gen1195","deferred":null,"error":null,"input_hash":"00b8000070a25376","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,-6.914787164787034,4.644076698535198,5.128263721315269,1.3877787807814457e-17,0.19248334288039814,-0.9813002408608626,8.881784197001252e-16]}}
 {"case":"gen1196","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.13620184968660679,4.112392332965545,3.83998863359233,1.0,0.0]}}
 {"case":"gen1197","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[144.53637852033543,5.412676925857299,7.825931145754146,1.0,1.0]}}
 {"case":"gen1198","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,6.6243643345260214e-9,6.1242236462322114e-9]}}
@@ -1247,7 +1247,7 @@
 {"case":"gen1219","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[[-32.16721038210153,38.93441727876127,-135.34685288937345]],"n":20}}}
 {"case":"gen1220","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[5.0,0.014937105922555075,0.8933710001836093,-0.44907141848217846,0.030788276112503406,0.44849761939882343,0.893253585185981,0.9994143109445045,-0.027168758244087945,-0.020806096577582277,0.0,0.0,0.0,0.0]}}
 {"case":"gen1221","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,108.68261443412887,-11.532663250289247,1.4999369531245035,7.852057295252492e-7,-8.29471344370516e-7,0.9999999999993479,0.00007039371543127171]}}
-{"case":"gen1222","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.009780297002704294,3.718302311478327e-9]}}
+{"case":"gen1222","deferred":null,"error":null,"input_hash":"0617b137b2962fde","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.009780297002704344,3.7183026445388364e-9]}}
 {"case":"gen1223","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,2.3034260971953664,2.3034260971953664,1.0,0.0]}}
 {"case":"gen1224","deferred":null,"error":null,"ints":{"status":[1007]},"topology":null,"values":{"out":[]}}
 {"case":"gen1225","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.03778404154721778,0.012859742054059745]}}
@@ -1369,7 +1369,7 @@
 {"case":"gen1341","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.0]}}
 {"case":"gen1342","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[["-inf","inf","-inf"]],"n":76}}}
 {"case":"gen1343","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.3755675420073377,-1.567326090754453,-2.9428936328891266,1.0,0.0]}}
-{"case":"gen1344","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,1.0,2.0,2.0,2.0,0.0,1.0,2.5510982866352577e-15,0.009280659465998306,0.009280659465998146,4.440892098500626e-16,0.8189171464234027,0.8189171464234027]}}
+{"case":"gen1344","deferred":null,"error":null,"input_hash":"fdb6d32da2d9d70e","ints":{"status":[0]},"topology":null,"values":{"out":[0.0,1.0,2.0,2.0,2.0,0.0,1.0,2.5510982866352577e-15,0.009280659465998306,0.009280659465998146,2.3914935841127266e-15,0.8189171464234027,0.8189171464234029]}}
 {"case":"gen1345","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0]}}
 {"case":"gen1346","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[["-inf","inf","-inf"]],"n":106}}}
 {"case":"gen1347","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,-3.547364397591807,0.060026450514830874]}}
@@ -1465,7 +1465,7 @@
 {"case":"gen1437","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.8747901167626294,5.59744963161456e-9]}}
 {"case":"gen1438","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.12084908506436184,0.6594781421898711,0.6804102518709143,1.0,0.0]}}
 {"case":"gen1439","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0]}}
-{"case":"gen1440","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.06674449187250145,8.676031530390358e-10]}}
+{"case":"gen1440","deferred":null,"error":null,"input_hash":"df95e9bd35af7c04","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.06674449187250145,8.676031077738323e-10]}}
 {"case":"gen1441","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.9208922440753752,2.820277621802541]}}
 {"case":"gen1442","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[["-inf","inf","-inf"]],"n":91}}}
 {"case":"gen1443","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[2.9046286757790316,0.1727393878102548,-0.05911776683825818,1.0,0.0]}}
@@ -1644,7 +1644,7 @@
 {"case":"gen1616","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.0]}}
 {"case":"gen1617","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.9954858338234945,0.5921659477196356]}}
 {"case":"gen1618","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[5.551509904395417e-13,0.23816171206453185,0.23816171206460296,1.0,0.0]}}
-{"case":"gen1619","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.5702585361950119,-2.0983413401560242,-2.391577686387419,-1.3877787807814457e-17,0.23500306871282314,-0.9719946284293736,2.220446049250313e-16]}}
+{"case":"gen1619","deferred":null,"error":null,"input_hash":"39111e65b47b8762","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.5702585361950119,-2.0983413401560242,-2.3915776863874187,6.938893903907228e-18,0.23500306871282306,-0.9719946284293736,1.1102230246251565e-16]}}
 {"case":"gen1620","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.7919059992975197,8.881784197001252e-16]}}
 {"case":"gen1621","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.9028815984242649,-6.855546291544863,-7.158957778509872,1.0982177176235792,-6.6770038203244795,-7.028977327172938]}}
 {"case":"gen1622","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.5,0.5,1.0,0.0]}}
@@ -1773,7 +1773,7 @@
 {"case":"gen1745","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0]}}
 {"case":"gen1746","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.7417162740074045,2.5121479338940402e-14]}}
 {"case":"gen1747","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[[9.70785787811976,68.00771152284383,159.45198487497254]],"n":21}}}
-{"case":"gen1748","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.5587169500693182,1.1767132114212398e-8]}}
+{"case":"gen1748","deferred":null,"error":null,"input_hash":"4994a08ba032b18b","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.5587169500693179,1.1767134517045705e-8]}}
 {"case":"gen1749","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,2.5084527002391765,0.1617632203536825]}}
 {"case":"gen1750","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,5.023647037853707,-4.251353775633419,0.06074844884787067,-0.8912415678296441,0.0,0.45352890511251587,0.0]}}
 {"case":"gen1751","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,2.0,2.0,2.0,0.0,1.0,1.7763568394002505e-15,1.0263818672294773,1.0263818672294769,1.7798229048217483e-15,1.3839698445587398,1.3839698445587405]}}
@@ -2393,7 +2393,7 @@
 {"case":"gen2365","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,-1.2184418632622922,-0.024238728621897132,2.9014850089768456,-0.7245887667760684,0.0,0.6891814848513682,2.220446049250313e-16]}}
 {"case":"gen2366","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0]}}
 {"case":"gen2367","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[[3.7966329692044454,49.83673131837109,88.286910111661]],"n":21}}}
-{"case":"gen2368","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[-0.38591992627197813,0.9220703676567069,0.02918985432742278,0.9225322815523753,0.3857266953356468,0.012210896740624323,-1.6282499778101643e-16,0.03164101128071528,-0.9994992978512458,-3.1094644896733166,-0.693559854194806,1.852420268646329,2.89650381209808,-3.728935649640259,-3.728935649640258]}}
+{"case":"gen2368","deferred":null,"error":null,"input_hash":"de3834260578cb72","ints":{"status":[0]},"topology":null,"values":{"out":[-0.38591992627197813,0.9220703676567069,0.02918985432742278,0.9225322815523753,0.3857266953356468,0.012210896740624318,-1.6947091605779261e-16,0.03164101128071528,-0.9994992978512458,-3.1094644896733166,-0.693559854194806,1.852420268646329,2.89650381209808,-3.728935649640259,-3.728935649640258]}}
 {"case":"gen2369","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.1685164859738129,4.494880578826554,0.0,1.0,1.0]}}
 {"case":"gen2370","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.06353625547827167,0.3531334981425896]}}
 {"case":"gen2371","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,1.0,1.0,0.0,-1.0,8.881784197001252e-16,6.494131781943907,0.0]}}
@@ -2971,7 +2971,7 @@
 {"case":"gen2943","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0]}}
 {"case":"gen2944","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.4970452058637477,10.950065685590486]}}
 {"case":"gen2945","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[5.0,-0.3683366605624723,0.9296924784495603,0.0,-0.0,0.0,-1.0,-0.9296924784495603,-0.3683366605624723,0.0,0.0,0.0,0.0,0.0]}}
-{"case":"gen2946","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,2.0,2.0,2.0,0.0,1.0,1.7910412935974927e-15,0.4137171812798699,0.4137171812798699,5.254534392573277e-15,0.6200675966482309,0.6200675966482307]}}
+{"case":"gen2946","deferred":null,"error":null,"input_hash":"db30a958b6358c31","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,2.0,2.0,2.0,0.0,1.0,5.164625771320267e-15,0.4137171812798698,0.4137171812798699,5.254534392573277e-15,0.6200675966482309,0.6200675966482307]}}
 {"case":"gen2947","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,4.1703141152285905,8.846782306729953]}}
 {"case":"gen2948","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,1.0,1.0,0.0,-1.0,4.1702721587248845,-1.5401163345870423,0.0]}}
 {"case":"gen2949","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":{"blocks":[[17.177336112342893,56.49949762597375,161.15922394560639]],"n":21}}}

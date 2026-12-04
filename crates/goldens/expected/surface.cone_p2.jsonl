@@ -1382,7 +1382,7 @@
 {"case":"gen1067","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[1.0,0.0,360.0],"status":[1000.0]}}
 {"case":"gen1068","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":212},"status":[1000.0]}}
 {"case":"gen1069","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":213},"status":[1000.0]}}
-{"case":"gen1070","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[1.0,-59.5757256376117,2.114190417398688e-14],"status":[1000.0]}}
+{"case":"gen1070","deferred":null,"error":null,"input_hash":"25097e170ea71bd8","ints":{},"topology":null,"values":{"build":[1000.0],"out":[1.0,-59.5757256376117,2.95986658435816e-14],"status":[1000.0]}}
 {"case":"gen1071","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[1.0,-249.3887283882379,-110.61127161176208],"status":[1000.0]}}
 {"case":"gen1072","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":213},"status":[1000.0]}}
 {"case":"gen1073","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[0.0],"status":[0.0]}}
@@ -1426,7 +1426,7 @@
 {"case":"gen1111","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":213},"status":[1000.0]}}
 {"case":"gen1112","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":213},"status":[1.0]}}
 {"case":"gen1113","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":213},"status":[1000.0]}}
-{"case":"gen1114","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":[2.0,0.0,134.90919595536351,-134.90919595536366,6.672359912412478e-14],"status":[1000.0]}}
+{"case":"gen1114","deferred":null,"error":null,"input_hash":"45c33dd0eb9846de","ints":{},"topology":null,"values":{"build":[1000.0],"out":[2.0,0.0,134.90919595536351,-134.90919595536354,0.0],"status":[1000.0]}}
 {"case":"gen1115","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":213},"status":[1.0]}}
 {"case":"gen1116","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":213},"status":[1000.0]}}
 {"case":"gen1117","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[1000.0],"out":{"blocks":[["-inf","inf","-inf"]],"n":213},"status":[1000.0]}}

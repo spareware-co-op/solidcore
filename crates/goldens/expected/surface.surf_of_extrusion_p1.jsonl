@@ -873,7 +873,7 @@
 {"case":"review2_hyp_inv_a0.01_b2.0_d-1.0_t0.0001_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
 {"case":"review2_hyp_inv_a0.01_b2.0_d-1.0_t0.999_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.9989999999999999,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a0.01_b2.0_d-1.0_t0.999_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
-{"case":"review2_hyp_inv_a0.01_b2.0_d-1.0_t0_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[6.661338147750937e-16,-0.39999999990686774,4.0],"status":[0.0]}}
+{"case":"review2_hyp_inv_a0.01_b2.0_d-1.0_t0_oob0","deferred":null,"error":null,"input_hash":"b017ce62b91a1067","ints":{},"topology":null,"values":{"build":[0.0],"out":[-2.2204460492503136e-16,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a0.01_b2.0_d-1.0_t0_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
 {"case":"review2_hyp_inv_a0.01_b2.0_d-2.0_t-0.101_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[-0.1009999999999975,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a0.01_b2.0_d-2.0_t-0.101_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
@@ -897,7 +897,7 @@
 {"case":"review2_hyp_inv_a1.0_b0.5_d-1.0_t0.0001_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
 {"case":"review2_hyp_inv_a1.0_b0.5_d-1.0_t0.999_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.9990000000000476,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a1.0_b0.5_d-1.0_t0.999_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
-{"case":"review2_hyp_inv_a1.0_b0.5_d-1.0_t0_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[-1.1102230246251565e-16,-0.39999999990686774,4.0],"status":[0.0]}}
+{"case":"review2_hyp_inv_a1.0_b0.5_d-1.0_t0_oob0","deferred":null,"error":null,"input_hash":"ee0c71f99e04786b","ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a1.0_b0.5_d-1.0_t0_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
 {"case":"review2_hyp_inv_a1.0_b0.5_d-2.0_t-0.101_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[-0.10099999999999995,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a1.0_b0.5_d-2.0_t-0.101_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
@@ -921,7 +921,7 @@
 {"case":"review2_hyp_inv_a3.0_b3.0_d-1.0_t0.0001_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
 {"case":"review2_hyp_inv_a3.0_b3.0_d-1.0_t0.999_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.9990000000000172,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a3.0_b3.0_d-1.0_t0.999_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
-{"case":"review2_hyp_inv_a3.0_b3.0_d-1.0_t0_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[-1.1102230246251565e-16,-0.39999999990686774,4.0],"status":[0.0]}}
+{"case":"review2_hyp_inv_a3.0_b3.0_d-1.0_t0_oob0","deferred":null,"error":null,"input_hash":"02fd31d1419cb599","ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a3.0_b3.0_d-1.0_t0_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
 {"case":"review2_hyp_inv_a3.0_b3.0_d-2.0_t-0.101_oob0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[-0.10099999999999995,-0.39999999990686774,4.0],"status":[0.0]}}
 {"case":"review2_hyp_inv_a3.0_b3.0_d-2.0_t-0.101_oob1","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}

@@ -269,7 +269,7 @@
 {"case":"gen0024","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"box":[27.0,-3.0,-2.999999999999999,27.0,3.0,3.0]}}
 {"case":"gen0025","deferred":null,"error":null,"ints":{"failed":[0],"result":[1]},"topology":null,"values":{}}
 {"case":"gen0026","deferred":null,"error":null,"ints":{"failed":[0],"result":[2]},"topology":null,"values":{}}
-{"case":"gen0027","deferred":null,"error":null,"ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[0.06909189360196011,9.513071717439337e-13]}}
+{"case":"gen0027","deferred":null,"error":null,"input_hash":"ce58b7271f8cf078","ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[0.06909189360196008,9.512305094064413e-13]}}
 {"case":"gen0028","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"normal":[4.174077633336144,-1.2e-15,-6.502056575297067,17.42505140794015,1.5e-15,8.073679017432292]}}
 {"case":"gen0029","deferred":null,"error":null,"ints":{"failed":[0],"result":[1]},"topology":null,"values":{}}
 {"case":"gen0030","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"polar":[5.0,0.5850006515210366,0.8107195393656041,-0.02254032410559859,-0.4579129063218391,0.35310505450751917,0.8158630955651374,0.6693952553938886,-0.46695893713694425,0.5778056274250764,-1.135695912991014,-1.1055086690516267,0.0,0.0],"pseudo":[0.9907360392176727,0.023506083803846594,-0.1337518770690137,0.05451835734848744,0.8332092915631086,0.550263596074577,0.12437784894144391,-0.5524579083306792,0.8242089602859157,152166.9266631785,755736.5048753849,-185208.03865745495,-28890.047679158706,122424.20675113543,210478.25274972594]}}
@@ -362,7 +362,7 @@
 {"case":"gen0117","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"box":[-2.213982067873708,4.902458391862159,0.0,-2.213969251711287,4.902458503811923,1.486165223792908]}}
 {"case":"gen0118","deferred":null,"error":null,"ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[0.7935871901751133,0.0008080518972137097]}}
 {"case":"gen0119","deferred":null,"error":null,"ints":{"failed":[0],"result":[1]},"topology":null,"values":{}}
-{"case":"gen0120","deferred":null,"error":null,"ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[0.7550897359768205,8.968100940422724e-16]}}
+{"case":"gen0120","deferred":null,"error":null,"input_hash":"cb38395f2334af32","ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[0.7550897359768203,1.2959208739370123e-15]}}
 {"case":"gen0121","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"box":[7.0,2.0,0.0,7.0,2.0,7.0]}}
 {"case":"gen0122","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"normal":[-0.015638673705059652,0.01307060572293366,0.007175738786905428,0.013084919720812955,0.019430432904182296,0.021546213074167105],"pseudo":[-0.9113152969040029,0.09890788348030692,0.39965192382148607,0.4082374647254842,0.342881026454153,0.8460347357480398,-0.05335355680062872,0.9341572845528705,-0.3528506280191799,-0.007763903741449537,0.031193462719975803,0.01589434142799468,0.022290681343454195,0.008979910604579682,0.014219080946886151]}}
 {"case":"gen0123","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"box":[0.0,0.0,-5.0,5.0,0.0,5.0]}}
@@ -411,7 +411,7 @@
 {"case":"gen0166","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"box":[1.0000000000000036,4.0,1.7921671722241672,4.0,4.000000000000001,2.143633114817215]}}
 {"case":"gen0167","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"box":[0.6427209842135198,0.12384493397790607,-0.060114179775900486,0.64272098421352,2.6125229228790454,0.2408802539621502]}}
 {"case":"gen0168","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"normal":[197.04260552858952,-115.59591144151979,35.887452412112275,197.06619880431361,-114.89357999312429,38.99142578448076],"polar":[2.0,0.007413378501436086,-0.22068359312649682,0.9753172783991747,0.0016773656971482331,0.9753454525063306,0.22067721839723112,-0.9999711137145475,0.0,0.007600772098117685,0.0,0.0,0.0,0.0],"pseudo":[0.007413378501436086,-0.22068359312649682,0.9753172783991747,0.0016773656971482331,0.9753454525063306,0.22067721839723112,-0.9999711137145475,0.0,0.007600772098117685,61.8175318910031,65.00005868624572,-103.81087508740781,-103.8108750874078,-196.7641413526734,-196.7641413526734]}}
-{"case":"gen0169","deferred":null,"error":null,"ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[0.810273628683853,2.7270404334551994e-13]}}
+{"case":"gen0169","deferred":null,"error":null,"input_hash":"9235f6789f316042","ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[0.8102736286838536,5.1728291973635394e-14]}}
 {"case":"gen0170","deferred":null,"error":null,"ints":{"failed":[0]},"topology":null,"values":{"normal":[0.7255799437038062,-1.4935205446751953,0.6864846991249258,3.3968415699512713,-0.2822960073676528,1.8883527823687238],"polar":[5.0,0.4228008054817367,0.7902715646339966,0.44352038624501766,0.024786185947712473,-0.499317929245818,0.8660642300198258,0.9058836149694729,-0.35517947528623217,-0.2306998406268126,0.0,0.0,0.0,0.0]}}
 {"case":"gen0171","deferred":null,"error":null,"ints":{"failed":[0],"result":[1]},"topology":null,"values":{}}
 {"case":"gen0172","deferred":null,"error":null,"ints":{"failed":[0],"result":[3]},"topology":null,"values":{}}
@@ -1356,7 +1356,7 @@
 {"case":"vase_rev_closest2","deferred":null,"error":null,"ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[27.507707662303442,0.035986929045005216]}}
 {"case":"vase_rev_closest_on0","deferred":null,"error":null,"ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[64.47775673396099,3.552713678800501e-15]}}
 {"case":"vase_rev_closest_on1","deferred":null,"error":null,"ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[64.06853606281676,0.0]}}
-{"case":"vase_rev_closest_on2","deferred":null,"error":null,"ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[64.06853606281675,2.9205407954182373e-15]}}
+{"case":"vase_rev_closest_on2","deferred":null,"error":null,"input_hash":"407cc0ea9bca6fa6","ints":{"failed":[0],"found":[1]},"topology":null,"values":{"closest":[64.06853606281676,0.0]}}
 {"case":"vase_rev_radial","deferred":null,"error":null,"ints":{"failed":[0],"result":[4]},"topology":null,"values":{}}
 {"case":"vase_rev_radial_curve","deferred":null,"error":null,"ints":{"failed":[0],"result":[1]},"topology":null,"values":{}}
 {"case":"vase_rev_radial_curve_rev","deferred":null,"error":null,"ints":{"failed":[0],"result":[1]},"topology":null,"values":{}}

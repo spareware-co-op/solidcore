@@ -54,7 +54,6 @@
 {"case":"gen0047","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,-1.0,0.0]}}
 {"case":"gen0048","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15158.000966875308,15158.002019367406,70207.645146301],[63.99953407715656,64.0022389444607,8191.912902724417],[40.0003395791934,40.002277557259994,3200.0400623806295]],"n":670}}}
 {"case":"gen0049","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15079.197793659885,15079.197793659885,62520.15353406948]],"n":82}}}
-{"case":"gen0050","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,3.7148080689915854,0.0]}}
 {"case":"gen0051","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,219.2445115481945,0.0]}}
 {"case":"gen0052","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15427.289861407957,15478.61345296846,108190.61281490071],[455.73919830777487,511.89424598627454,60522.25631537562],[426.24694374901327,529.4168311627981,52867.96740868199],[291.64304601685023,595.0437546301126,34051.04752214901],[2.517776558601047,696.5633226474768,-6870.801696636046],[-205.82043328092595,574.939120675101,-28873.847018779234],[-385.74840149046935,631.325460016668,-51119.33591548729],[-326.5558238573021,594.6135896004974,-41096.371887324116],[-216.99529162205548,495.5832966930312,-24114.459954475235],[59.221471536390574,493.95404182778026,13385.639060771866],[309.91341371835944,412.1010684723434,42809.94959451404],[12.951763871097683,13.406074099344139,90.91067131025852]],"n":2830}}}
 {"case":"gen0053","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[16048.511982388762,16377.304954147185,183529.2257983286],[567.1893444326905,1062.4939579931952,71682.14896695121],[131.499155466078,298.0107972681709,743.0760899575755]],"n":592}}}
@@ -84,7 +83,6 @@
 {"case":"gen0077","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15099.951467613535,15100.220942366142,65968.10387358046]],"n":204}}}
 {"case":"gen0078","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[7474260.076223206,9969097.302827822,386573257.6275265]],"n":82}}}
 {"case":"gen0079","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15091.576587113595,15198.181838846045,64583.71922073003]],"n":82}}}
-{"case":"gen0080","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,799.3748293739277,0.0]}}
 {"case":"gen0081","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15064.086164629889,15073.295558290034,61171.48801747312]],"n":54}}}
 {"case":"gen0082","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,0.11719779725830086,0.0]}}
 {"case":"gen0083","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15157.537947315908,15159.698564881051,70152.68016365053],[63.30598066843301,66.60452083551016,8091.873919266979],[62.8248168007642,66.47369010326608,8033.53721361409],[25.518792244102393,26.830883018258472,1328.691115355199]],"n":870}}}
@@ -181,7 +179,7 @@
 {"case":"gen0174","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[1304591.959894875,8891204.819734206,66215533.44821886]],"n":132}}}
 {"case":"gen0175","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15027.662952474759,15331.76935266579,48364.69751316384],[-130.61520127615617,274.554081629143,-11439.79753823494]],"n":464}}}
 {"case":"gen0176","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15152.823242836932,15158.79292935059,67235.5857297162]],"n":88}}}
-{"case":"gen0177","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,1339358.2452376506,0.0]}}
+{"case":"gen0177","deferred":null,"error":null,"input_hash":"b98292fbe99cc73a","ints":{},"topology":null,"values":{"out":[1001.0,1339358.266921138,0.0]}}
 {"case":"gen0178","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,272580.99207719165,0.0]}}
 {"case":"gen0179","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,1288605.246329665,0.0]}}
 {"case":"gen0180","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,0.017302555735790235,0.0]}}
@@ -192,7 +190,7 @@
 {"case":"gen0185","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15109.289563206963,15109.289563206963,64467.42788594185]],"n":86}}}
 {"case":"gen0186","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,1.5543122344752192e-15,0.0]}}
 {"case":"gen0187","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,0.10695810274694764,0.0]}}
-{"case":"gen0188","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,2.499003145832146e-9,0.0]}}
+{"case":"gen0188","deferred":null,"error":null,"input_hash":"01149edb09d8ef6f","ints":{},"topology":null,"values":{"out":[1001.0,2.4990039758257643e-9,0.0]}}
 {"case":"gen0189","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,0.36027322153859476,0.0]}}
 {"case":"gen0190","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15279.362402916335,15531.136906360787,81515.96876292134]],"n":184}}}
 {"case":"gen0191","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15072.144344941515,15166.093368438966,62466.955727626184]],"n":186}}}
@@ -383,7 +381,7 @@
 {"case":"gen0376","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15168.5098957704,15681.798020694368,63221.47645718885]],"n":132}}}
 {"case":"gen0377","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,0.01874878780217181,0.0]}}
 {"case":"gen0378","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15031.075189910518,15105.814971126018,60376.504792809996]],"n":34}}}
-{"case":"gen0379","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,2.2422659769184384e-11,0.0]}}
+{"case":"gen0379","deferred":null,"error":null,"input_hash":"33bc178ac7f7b60c","ints":{},"topology":null,"values":{"out":[1001.0,2.2422468744279862e-11,0.0]}}
 {"case":"gen0380","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,0.005712021896924657,0.0]}}
 {"case":"gen0381","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,0.5460107506506426,0.0]}}
 {"case":"gen0382","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[14960.332373939083,15240.482274835107,54382.37420710839]],"n":116}}}
@@ -403,7 +401,7 @@
 {"case":"gen0396","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,12687.43021878285,0.0]}}
 {"case":"gen0397","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,1.443739284887225,0.0]}}
 {"case":"gen0398","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,2.183005837468742e-6,0.0]}}
-{"case":"gen0399","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15230.268021042455,15277.579209497842,72599.43532193538]],"n":118}}}
+{"case":"gen0399","deferred":null,"error":null,"input_hash":"ceaa614e667aaf31","ints":{},"topology":null,"values":{"out":{"blocks":[[15264.30054958831,15314.192222703054,76378.02785848734]],"n":134}}}
 {"case":"issue1441_offset_quarter_cylinder","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":[1001.0,5.16925688695351e-6,0.0]}}
 {"case":"issue1441_offset_quarter_cylinder_tol1e-3","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15869.059933463388,15869.059933463388,166374.13609969715]],"n":240}}}
 {"case":"issue1501_offset_wave_simple_knots","deferred":null,"error":null,"ints":{},"topology":null,"values":{"out":{"blocks":[[15665.141007291435,15665.925471831992,151864.61629382934]],"n":240}}}

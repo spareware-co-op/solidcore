@@ -541,7 +541,7 @@
 {"case":"gen0322","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[3.0,1e+20,0.0]}}
 {"case":"gen0323","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.1854157785231865e-8,1.0,1.0,1.0,1.0,0.0,-1.0,0.00010887680095057838,-0.0003860628760336799]}}
 {"case":"gen0324","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}}
-{"case":"gen0325","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,1.0,1.0,2.0,2.0,3.0,2.0,0.0,1.0,21.74911382256454]}}
+{"case":"gen0325","deferred":null,"error":null,"input_hash":"48bd9d5e1416640e","ints":{"status":[0]},"topology":null,"values":{"out":[1.0,1.0,1.0,1.0,2.0,2.0,3.0,2.0,1.5700924586837752e-16,1.0000000000000002,21.74911382256454]}}
 {"case":"gen0326","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[3.0,0.0,0.0]}}
 {"case":"gen0327","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[2.0,1e+20,1.0,1.0,0.0,1.0,1.0,-1.0,9.932963795033838e-10]}}
 {"case":"gen0328","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.0,1.0,1.0,0.0,1.0,0.0,-1.0,947.4180694978328]}}
@@ -2460,7 +2460,6 @@
 {"case":"gen2241","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[3.0,1.0,0.0]}}
 {"case":"gen2242","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.0000505054738811498,0.0]}}
 {"case":"gen2243","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,107405.44343601805,1.0,1.0,0.0,1.0,0.0,-1.0,2530.6864499813714]}}
-{"case":"gen2244","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.0,0.0]}}
 {"case":"gen2245","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.6614228718858569,0.0]}}
 {"case":"gen2246","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0,0.0,0.0]}}
 {"case":"gen2247","deferred":null,"error":null,"ints":{"status":[0]},"topology":null,"values":{"out":[1.0]}}

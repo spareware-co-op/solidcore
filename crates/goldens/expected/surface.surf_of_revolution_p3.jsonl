@@ -734,7 +734,7 @@
 {"case":"gen0718","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"other_build":[0.0],"out":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"status":[0.0]}}
 {"case":"gen0719","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[29805.018473884524,31921.300381321023,1773041.2017297281],[-83.25236405344477,578.3074784407754,-80.94663779075177]],"n":329},"status":[0.0]}}
 {"case":"gen0720","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[],"status":[1001.0]}}
-{"case":"gen0721","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[1.0,1.0,1.0,2.0,1.0,1.0444360777476668e-15,0.30995280823776966,0.08140483503471767],"status":[0.0]}}
+{"case":"gen0721","deferred":null,"error":null,"input_hash":"a5f949c53b3a8cb0","ints":{},"topology":null,"values":{"build":[0.0],"out":[1.0,1.0,1.0,2.0,1.0,1.0408340855860843e-15,0.30995280823776966,0.08140483503471779],"status":[0.0]}}
 {"case":"gen0722","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[42660.497758857855,206304.91676935027,3898631.503473397],[2654.9756645046564,15981.012641253277,41646.83593031086]],"n":287},"status":[0.0]}}
 {"case":"gen0723","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"other_build":[0.0],"out":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"status":[0.0]}}
 {"case":"gen0724","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.3315861805416058,-1.2549969102043574],"status":[0.0]}}
@@ -2500,7 +2500,7 @@
 {"case":"r2_drop_sphere_part_axis0_100000_(0, 0, 1)_3","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[800028.0,800028.0,13200379.0]],"n":29},"status":[0.0]}}
 {"case":"r2_drop_sphere_part_axis0_100000_(0, 1, 0)_0","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0],"status":[0.0]}}
 {"case":"r2_drop_sphere_part_axis0_100000_None_3","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[800028.0,800028.0,13200379.0]],"n":29},"status":[0.0]}}
-{"case":"r2_drop_sphere_part_axis0_100000_None_5","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[7200270.5625,7200270.5625,925228492.34375],[3600105.125,3600105.125,221406595.78125]],"n":379},"status":[0.0]}}
+{"case":"r2_drop_sphere_part_axis0_100000_None_5","deferred":null,"error":null,"input_hash":"2d5430a043385c37","ints":{},"topology":null,"values":{"build":[0.0],"out":{"blocks":[[7200268.96875,7200268.96875,925228599.5],[3600106.7187500005,3600106.7187500005,221406771.43750003]],"n":379},"status":[0.0]}}
 {"case":"r2_drop_sphere_part_axis0_100000_target","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0],"status":[0.0]}}
 {"case":"r2_drop_sphere_part_axis0_1_(0, -1, 0)_3","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[2.0,1.0,1.0,2.0,1.0,2.0,1.0,0.0,1.0,1.0,2.0,1.0,2.0,1.0,1.0],"status":[0.0]}}
 {"case":"r2_drop_sphere_part_axis0_1_(0, 1, 0)_4","deferred":null,"error":null,"ints":{},"topology":null,"values":{"build":[0.0],"out":[0.0],"status":[0.0]}}

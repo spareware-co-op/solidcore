@@ -14,6 +14,13 @@
     "wr614_strip_measured_union_d1.5e-05": "tangency-labs/solidcore#1794: box A [-2,2]x[16,20]x[0,4] and a 4 mm cube B turned atan(0.1) whose face lies 1.5e-5 off A's face at its corner edge, past the 1e-5 tolerance, so neither the strip rule (WR-614) nor the speck skip (WR-619) applies; the union has no solid region (12 faces, not manifold, volume 0) where the exact union is 128 - 20.2 d^2 = 127.999999995455",
     "wr614_strip_union_d1.5e-05": "tangency-labs/solidcore#1794: box A [-2,2]x[16,20]x[0,4] and a 4 mm cube B turned atan(0.1) whose face lies 1.5e-5 off A's face at its corner edge, past the 1e-5 tolerance, so neither the strip rule (WR-614) nor the speck skip (WR-619) applies; the union has no solid region (12 faces, not manifold, volume 0) where the exact union is 128 - 20.2 d^2 = 127.999999995455"
   },
+  "intersect.topology_solver_p1": {
+    "gen2244": "spareware-co-op/spareware#1537: at solver tolerance 0 the ellipse's drop test rejects any distance above 0 exactly, where its final acceptance allows the kernel's scaled zero (about 2.1e-12), so whether the line's crossing at the arc end is found is decided by the arc end's last bit: one crossing at distance 0 with libm's maths, none with the C library's, whose arc end lies 2.5e-16 off the line"
+  },
+  "intersect.topology_solver_p2": {
+    "analytic_face_cone_x_6_3": "spareware-co-op/spareware#1537: Minimize reports d = 1.0 at t = 1 against the cone's top rim, where the true minimum is 0.2886751 at t = 0.25 against the bottom rim; every u on the top rim is equally far, so the reported u (0.4296875 with the C library's maths, 0.0703125 with libm's) is set by the cone's last bits",
+    "analytic_face_cone_x_7_3": "spareware-co-op/spareware#1537: as analytic_face_cone_x_6_3 (entry 7, the same curve, cone and Minimize): d = 1.0 at t = 1 where the true minimum is 0.2886751 at t = 0.25, and the free u on the top rim is set by the cone's last bits"
+  },
   "offset.offset_executive_p1": {
     "gen0004": "tangency-labs/solidcore#3079: the first surface is refused naming a size that is itself refused; the second surface is refused naming a size that is itself refused",
     "gen0008": "tangency-labs/solidcore#3079: the first surface's rational extension reaches 0.932 of the margin and is reported built; the second surface's rational extension reaches 0.989 of the margin and is reported built",
@@ -238,6 +245,10 @@
     "gen2949": "tangency-labs/solidcore#2717: step 4 names D(2,0), overwritten by D(1,2) at out[92]",
     "gen2966": "tangency-labs/solidcore#2717: step 0 names D(3,0), overwritten by D(1,2) at out[11]",
     "upper_half_slot_overwrite": "tangency-labs/solidcore#2717: step 1 names D(2,0), overwritten by D(1,2) at out[26]"
+  },
+  "surface.surface_approximate": {
+    "gen0050": "spareware-co-op/spareware#1537: fails (status 1001) with either maths, and achieved_tol (3.7148 with the C library's maths, 3.7179 with libm's, against 3.86e-6) is the running maximum over each row's samples up to its first miss, not a measure of the fit, so it moves with the last bits; a deviation of 3.7 on a sphere of radius about 4.2 also shows the last pass's fit is grossly wrong somewhere",
+    "gen0080": "spareware-co-op/spareware#1537: as gen0050: fails (status 1001) with either maths, and achieved_tol (799 with the C library's maths, 1316 with libm's, against 1.39e-6) is the running maximum over each row's samples up to its first miss, not a measure of the fit; a deviation of that size on a surface of size 7 shows the last pass's fit is grossly wrong somewhere"
   },
   "surface.surface_point_solve_p2": {
     "gen0072": "tangency-labs/solidcraft#13684: Maximize (global solve) reports distance 0.0005370311733797315 at UV (0.10470034934041532, 0.000875123786742732), but in-domain UV (0.34440676178786767, 0.44945027850974706) has distance 0.0007574235061578482 (tolerance 1e-10)",
