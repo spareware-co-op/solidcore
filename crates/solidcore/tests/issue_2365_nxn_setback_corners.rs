@@ -11,7 +11,7 @@
 //! patches are marked as the N x N patch's six were. The G2 cases' volumes come within
 //! 0.007 % of the rig's (SolidCraft's G2 patch), where the N x N patch was up to 0.08 % off.
 //! A setback too short for the fill to stay convex is refused with the one that builds
-//! (`NoRoom`, 3.5 on r3 rounds: 3.5595), where the N x N corner built a patch.
+//! (`NoRoom`, 3.5 on r3 rounds: 3.563), where the N x N corner built a patch.
 //!
 //! The seven cases are SolidCraft's kernel-rig cases that built before the port (their
 //! entries are in `tests/kernel_cases/`; six build here, the r3 one is refused), driven as SolidCraft's `round_edges` drives the
@@ -280,15 +280,22 @@ fn ladder_015_and_9_g2_corner_patch_is_marked() {
 
 /// fillets/every-box-corner-three-edges-r3-curvature-setback-3-5: a 40 x 30 x 20 box's
 /// corner (40, 30, 20), three r3 rounds, the G2 corner set back 3.5 (rig: V 23830.420377,
-/// 10 faces, 24 edges, SolidCraft's G2 patch). The Setback's G1 fill stays convex only from
-/// a setback of 3.5595: 3.5 is refused (`NoRoom`), naming it, where the N x N corner built
-/// a patch (V 23826.811198). The refusal carries it as data
-/// (`SetbackTooShort { why: ConvexFill }`, tangency-labs/solidcraft#13913), and a setback of
-/// it builds.
+/// 10 faces, 24 edges, SolidCraft's G2 patch). 3.5 is refused (`NoRoom`), naming 3.563
+/// (1.018 on the search's grid), where the N x N corner built a patch (V 23826.811198). The
+/// refusal carries it as data (`SetbackTooShort { why: ConvexFill }`,
+/// tangency-labs/solidcraft#13913), and a setback of it builds.
 ///
-/// Windows (tangency-labs/solidcraft#14813) names 3.563, the next grid step (1.018): the
-/// platform's `hypot`, `cos` and `sin` round the fill's convexity programme differently in its
-/// last bits. Other targets keep the 3.5595 pin. Windows checks that the named setback is on
+/// The search certifies each attempt to half the certificate's slack (#1513), so that the
+/// corner built at the setback named, its fill made from its own rounds rather than the
+/// search's model rounds, takes the whole slack. The pin was 3.5595 (1.017), where the model's
+/// fill certifies by less than that: with the maths through libm (#1513) the corner built at
+/// 3.5595 failed the certificate by a hair (MEASURED: least coefficient -6.99e-12 against an
+/// allowance of 6.07e-12), so the setback named did not build. 1.017 now fails the search's
+/// half slack, and 1.018 is named.
+///
+/// Windows (tangency-labs/solidcraft#14813) named 3.563 before the maths through libm, when
+/// the platform's `hypot`, `cos` and `sin` rounded the fill's convexity programme differently
+/// in its last bits; every target now names it. Windows checks that the named setback is on
 /// the search's grid and that a setback of it builds a valid body, as SolidCraft's app tests
 /// do since #19449.
 #[test]
@@ -303,7 +310,7 @@ fn every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds() {
     assert_eq!(code, 8, "{comment}");
     #[cfg(not(target_os = "windows"))]
     assert!(
-        comment.contains("a setback of 3.5595 builds it"),
+        comment.contains("a setback of 3.563 builds it"),
         "{comment}"
     );
     #[cfg(target_os = "windows")]
@@ -321,9 +328,9 @@ fn every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds() {
         panic!("{error:?}");
     };
     assert_eq!(vertex, v);
-    // the scale on a grid of thousandths: 1.017 of the 3.5 asked
+    // the scale on a grid of thousandths: 1.018 of the 3.5 asked
     #[cfg(not(target_os = "windows"))]
-    assert!((least - 3.5595).abs() <= 1e-12, "{least}");
+    assert!((least - 3.563).abs() <= 1e-12, "{least}");
     // the data is the setback the message names
     #[cfg(target_os = "windows")]
     assert!(

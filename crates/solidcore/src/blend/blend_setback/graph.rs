@@ -468,6 +468,8 @@ pub(super) fn graph_gk(
     let mut top: Vec<Net> = Vec::new();
     let mut top_degree = 0;
     let probe_only = probe.as_ref().is_some_and(|p| !p.fill);
+    // a search naming a setback certifies by more than its rounding (#1513)
+    let margin = probe.as_ref().is_some_and(|p| p.rounding_margin);
     let mut degrees: Vec<usize> = vec![9];
     if !probe_only {
         degrees.extend(nc..9);
@@ -975,7 +977,7 @@ pub(super) fn graph_gk(
             return Err(corner_step(CornerStep::SetbackFacePointOffFace).into());
         };
         let plane_sides = sides_on_planes(&nets, n, &faces, cycle_face);
-        if certified_convex(&nets, &plane_sides, e, GRAPH_DEPTH)?.is_err() {
+        if certified_convex(&nets, &plane_sides, e, GRAPH_DEPTH, margin)?.is_err() {
             continue;
         }
         if d == 9 {

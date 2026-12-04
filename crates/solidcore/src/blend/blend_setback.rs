@@ -2362,9 +2362,11 @@ pub struct Probe {
     pub feasible: bool,
     /// `m_dMargin`.
     pub margin_value: f64,
-    /// Beside a curved face (#2343, not the fork): the fill certified only where its
-    /// certificate holds by more than its own rounding bound, so that the same corner built
-    /// afresh is certified too (the growth names its setback so).
+    /// Not the fork: the fill certified only where its certificate holds by more than its
+    /// own rounding bound, so that the same corner built afresh is certified too. Beside a
+    /// curved face (#2343) the growth names its setback so; between planes the scale
+    /// search's attempts ([`certified_scale`]) and the G2 growth's trials (#1513), each
+    /// certificate ([`certify::certified_convex`]) to half its slack.
     pub rounding_margin: bool,
 }
 
@@ -2563,6 +2565,8 @@ fn fill_hole_with(
             *slot = true;
         }
     }
+    // a search naming a setback: its certificate holds by more than its rounding
+    let margin = probe.as_ref().is_some_and(|p| p.rounding_margin);
     if any_curved {
         if k != 1 || probe.as_ref().is_some_and(|p| !p.fill) {
             return Err(Refusal::invalid(
@@ -2570,7 +2574,6 @@ fn fill_hole_with(
             ));
         }
         stats.curved_fills += 1;
-        let margin = probe.as_ref().is_some_and(|p| p.rounding_margin);
         return curved::graph_g1_curved(
             &curved::CurvedInput {
                 faces,
@@ -3116,7 +3119,7 @@ fn fill_hole_with(
             .filter(|_| certify_convexity && order == 2 && faces.iter().all(|f| !f.is_curved()))
         {
             let marks = certify::sides_on_planes(&fill_nets, n, faces, &cycle_face);
-            if certify::certified_convex(&fill_nets, &marks, e_axis, 6)?.is_err() {
+            if certify::certified_convex(&fill_nets, &marks, e_axis, 6, margin)?.is_err() {
                 stats.uncertified = true;
                 continue;
             }
