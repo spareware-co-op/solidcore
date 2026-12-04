@@ -1,0 +1,72 @@
+# Scratch: gen0433's route. At the maths-only commit two curved pieces are classified on their
+# edges through curve_runs_along (2 counted); from the join pass (67d3ca51) on, 0 are counted and
+# the result is the same. This prints, for gen0433 alone, each join the pass makes and each
+# classify_edge_interval call with its interval's classes, at the maths-only commit and at I.
+# Never merged; the branch is deleted after.
+name: same maths gen0433 route probe
+on:
+  push:
+    branches: ['probe/same-maths-k3*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  SOLIDCORE_REQUIRE_UPSTREAM: "1"
+jobs:
+  run:
+    name: ${{ matrix.at }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        at:
+          - 32de473f2afc6162b0dbf482b589c9cc0241d793
+          - 73d288dca2fcbf45c11db619f4ba96c55855b8e0
+    steps:
+      - name: Room
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.at }}
+      - name: Upstream sources (TestFiles)
+        uses: ./.github/actions/upstream
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Probe prints
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          p = "crates/solidcore/src/intersect/curve_class/p3.rs"
+          s = open(p).read()
+          f = s.index("pub fn classify_edge_interval(")
+          a = "let ivl = *self.at(index)?;"
+          i = s.index(a, f) + len(a)
+          s = s[:i] + '\n        eprintln!("ZZCEI {index} {:?} {:?} {:?} {:?}", ivl.start.point_class(), ivl.mid.point_class(), ivl.end.point_class(), ivl.interval);' + s[i:]
+          r = "k.work_counters.add_curved_edge_run();"
+          assert s.count(r) == 3, s.count(r)
+          s = s.replace(r, '{ eprintln!("ZZRUN {}", line!()); ' + r + " }")
+          open(p, "w").write(s)
+          p = "crates/solidcore/src/curve/curve/p8.rs"
+          s = open(p).read()
+          a = "                if before {\n                    range.start = point.start;"
+          n = s.count(a)
+          print("join anchors", n)
+          if n:
+              assert n == 1
+              s = s.replace(a, '                eprintln!("ZZJOIN ii={ii} p={p:?} gap={gap:e} near={near:?} far={far:?} before={before} tol={dist_tol:e} ctol={contact_tol:e} n={}", sols.len());\n' + a)
+              open(p, "w").write(s)
+          PY
+          git diff --stat
+      - name: Build
+        run: cargo test --profile goldens -p goldens --lib --no-run
+      - name: Test
+        shell: bash
+        run: |
+          set +e -o pipefail
+          cargo test --profile goldens -p goldens --lib -- gen0433 --nocapture > t.txt 2>&1
+          grep -c ZZ t.txt
+          grep -E "ZZ|panicked|left|right|test result" t.txt | head -300
+          true
