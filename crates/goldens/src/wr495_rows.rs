@@ -425,9 +425,17 @@ fn offset_rows_keep_mains_facts() {
     assert_rows("offset.offset_executive_p2", &OFFSET);
 }
 
+/// [`LOCAL`]'s first half. Its rows run in two halves, a test each, so neither outlasts the
+/// time a check may give a test.
 #[test]
-fn local_operation_rows_keep_mains_facts() {
-    assert_rows("topology.brep_local_operation", &LOCAL);
+fn local_operation_rows_keep_mains_facts_first_half() {
+    assert_rows("topology.brep_local_operation", &LOCAL[..LOCAL.len() / 2]);
+}
+
+/// [`LOCAL`]'s second half.
+#[test]
+fn local_operation_rows_keep_mains_facts_second_half() {
+    assert_rows("topology.brep_local_operation", &LOCAL[LOCAL.len() / 2..]);
 }
 
 /// The shell mass properties `[area, volume, mass]` of [`FILLET`]'s rows on main.

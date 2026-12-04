@@ -38,8 +38,8 @@
 //! A `farther` move fails the test.
 //!
 //! `topology.brep_local_operation`'s bodies carry the whole-body part alone, on the current
-//! kernel with no moved value (`local_operation::local_operation_bodies_are_certified`):
-//! every UV trim proved within its edge's tolerance, and level 2 nothing but the input
+//! kernel with no moved value (`local_operation::bodies_are_certified`, a test for each
+//! case): every UV trim proved within its edge's tolerance, and level 2 nothing but the input
 //! model's own lines.
 //! Run: `cargo test --profile goldens -p goldens --lib operand_trim_rows -- --nocapture`.
 
@@ -910,200 +910,207 @@ mod local_operation {
         super::certify_body("gen0002", &out, "", b, Some(&mut raw), &[], &[], true);
     }
 
-    /// The `topology.brep_local_operation` cases whose bodies carry a whole-body trim
-    /// certificate ([`local_operation_bodies_are_certified`]).
-    const CASES: [&str; 64] = [
-        "attributed_box_face0_in",
-        "attributed_box_face0_out",
-        "attributed_box_face1_out",
-        "attributed_box_face2_out",
-        "attributed_box_face3_in",
-        "attributed_box_face4_out",
-        "attributed_box_face5_tilt",
-        "box_face0_in",
-        "box_face0_out",
-        "box_face1_out",
-        "box_face2_out",
-        "box_face3_in",
-        "box_face4_out",
-        "box_face5_tilt",
-        "fc0000",
-        "fc0006",
-        "fc0008",
-        "fc0025",
-        "gen0000",
-        "gen0002",
-        "gen0003",
-        "gen0004",
-        "gen0006",
-        "gen0009",
-        "gen0011",
-        "gen0016",
-        "gen0021",
-        "gen0025",
-        "gen0026",
-        "gen0031",
-        "gen0033",
-        "gen0039",
-        "gen0040",
-        "gen0041",
-        "gen0042",
-        "gen0043",
-        "gen0047",
-        "gen0048",
-        "gen0050",
-        "gen0051",
-        "gen0052",
-        "gen0054",
-        "gen0055",
-        "gen0057",
-        "gen0058",
-        "gen0059",
-        "gen0061",
-        "gen0065",
-        "gen0067",
-        "gen0068",
-        "gen0069",
-        "gen0070",
-        "gen0071",
-        "gen0072",
-        "gen0074",
-        "gen0076",
-        "gen0077",
-        "gen0079",
-        "gen0080",
-        "gen0081",
-        "gen0082",
-        "gen0087",
-        "gen0092",
-        "gen0095",
-    ];
+    /// A test for each `topology.brep_local_operation` case whose body carries a whole-body
+    /// trim certificate, in `bodies_are_certified`, through [`certify_case`]: the case, the
+    /// trims of its body the mean-value certifier proves, and the lines its input model's
+    /// `check_brep` level 2 reports of its own. (One test ran every case in turn until it
+    /// outgrew the time a check may give a test.)
+    macro_rules! bodies_are_certified {
+        ($($case:ident: $by_mean_value:literal, $input_lines:literal;)*) => {
+            /// Each case's body certified, by [`certify_case`].
+            mod bodies_are_certified {
+                $(
+                    #[test]
+                    fn $case() {
+                        super::certify_case(stringify!($case), $by_mean_value, $input_lines);
+                    }
+                )*
+            }
+        };
+    }
 
-    /// Every body [`CASES`] write, on the current kernel: every UV trim is proved within its
+    // The trims the mean-value certifier proves instead of the kernel's bound, which is over
+    // their edge's tolerance (#22037): edge 89 of the four `fc` cases (bound 6.4e-3, proved
+    // 9.0e-7, tolerance 1e-5), and two each of `gen0000`, `gen0031`, `gen0041` and `gen0070`
+    // (bounds 8.5e-4 to 1.9e-2, proved at most 2.6e-6, tolerances 1e-5 and 2e-5), and edges 23
+    // and 24 of `gen0050`, whose revolved circle's side round the axis is turned on as its
+    // torus (#14370; bounds 3.5e-4 and 2.5e-4, proved 4.8e-7 and 2.5e-6, tolerances 1e-5 and
+    // 2e-5). A change in the kernel's enclosure shows here. The input lines: the four `fc`
+    // bodies keep `Solids/nurb_fillet.smb`'s B-spline surface discontinuity across a knot and
+    // three curve kinks at interior knots.
+    bodies_are_certified! {
+        attributed_box_face0_in: 0, 0;
+        attributed_box_face0_out: 0, 0;
+        attributed_box_face1_out: 0, 0;
+        attributed_box_face2_out: 0, 0;
+        attributed_box_face3_in: 0, 0;
+        attributed_box_face4_out: 0, 0;
+        attributed_box_face5_tilt: 0, 0;
+        box_face0_in: 0, 0;
+        box_face0_out: 0, 0;
+        box_face1_out: 0, 0;
+        box_face2_out: 0, 0;
+        box_face3_in: 0, 0;
+        box_face4_out: 0, 0;
+        box_face5_tilt: 0, 0;
+        fc0000: 1, 4;
+        fc0006: 1, 4;
+        fc0008: 1, 4;
+        fc0025: 1, 4;
+        gen0000: 2, 0;
+        gen0002: 0, 0;
+        gen0003: 0, 0;
+        gen0004: 0, 0;
+        gen0006: 0, 0;
+        gen0009: 0, 0;
+        gen0011: 0, 0;
+        gen0016: 0, 0;
+        gen0021: 0, 0;
+        gen0025: 0, 0;
+        gen0026: 0, 0;
+        gen0031: 2, 0;
+        gen0033: 0, 0;
+        gen0039: 0, 0;
+        gen0040: 0, 0;
+        gen0041: 2, 0;
+        gen0042: 0, 0;
+        gen0043: 0, 0;
+        gen0047: 0, 0;
+        gen0048: 0, 0;
+        gen0050: 2, 0;
+        gen0051: 0, 0;
+        gen0052: 0, 0;
+        gen0054: 0, 0;
+        gen0055: 0, 0;
+        gen0057: 0, 0;
+        gen0058: 0, 0;
+        gen0059: 0, 0;
+        gen0061: 0, 0;
+        gen0065: 0, 0;
+        gen0067: 0, 0;
+        gen0068: 0, 0;
+        gen0069: 0, 0;
+        gen0070: 2, 0;
+        gen0071: 0, 0;
+        gen0072: 0, 0;
+        gen0074: 0, 0;
+        gen0076: 0, 0;
+        gen0077: 0, 0;
+        gen0079: 0, 0;
+        gen0080: 0, 0;
+        gen0081: 0, 0;
+        gen0082: 0, 0;
+        gen0087: 0, 0;
+        gen0092: 0, 0;
+        gen0095: 0, 0;
+    }
+
+    /// The body case `name` writes, on the current kernel: every UV trim is proved within its
     /// edge's current tolerance, by the kernel's bound
     /// ([`crate::certify::trim_tolerance::trim_bounds_any_surface`]) or, where that bound is
     /// over the tolerance, by the mean-value certifier
-    /// ([`crate::trims_on_edges::certify_edgeuse`]), each such trim counted. A trim proved by
-    /// neither is accepted only where its edge is a `not-enclosed` entry of
+    /// ([`crate::trims_on_edges::certify_edgeuse`]): `by_mean_value` trims, no more and no fewer.
+    /// A trim proved by neither is accepted only where its edge is a `not-enclosed` entry of
     /// `certify/trim_tolerance_open.tsv` (tangency-labs/solidcraft#21987), and every such
-    /// entry of these cases must be reached. The body then passes [`super::certify_body`]
-    /// with no moved value: every trim's certificate holds, and its `check_brep` level 2
-    /// reports no line but the input model's own, figures and all, before the edit
-    /// ([`INPUT_LINES`]).
-    #[test]
-    fn local_operation_bodies_are_certified() {
+    /// entry of the case must be reached. The body then passes [`super::certify_body`] with
+    /// no moved value: every trim's certificate holds, and its `check_brep` level 2 reports no
+    /// line but the input model's own (`input_lines` of them), figures and all, before the
+    /// edit.
+    fn certify_case(name: &str, by_mean_value: usize, input_lines: usize) {
         let k = Kernel::default();
         let unit = Runner.id();
         let open: std::collections::BTreeSet<(String, String, usize, usize)> =
             crate::certify::trim_tolerance::not_enclosed_entries()
                 .into_iter()
-                .filter(|(u, c, ..)| u == unit && CASES.contains(&c.as_str()))
+                .filter(|(u, c, ..)| u == unit && c == name)
                 .collect();
         let mut open_seen = std::collections::BTreeSet::new();
         let mut failures = Vec::new();
         let mut fallback = Vec::new();
-        let mut inputs_with_lines = Vec::new();
         let (mut bodies, mut trims, mut by_kernel, mut open_trims) = (0, 0, 0, 0);
-        for name in CASES {
-            let case = crate::case::regression_case(&Runner, name);
-            crate::certify::watch_written();
-            let out = Runner.run_rust(&case);
-            let written = crate::certify::take_written();
-            let out = out.unwrap_or_else(|e| panic!("{name}: {e:?}"));
-            assert!(!written.is_empty(), "{name}: no body written");
-            // the input model's own level 2 lines, figures and all, before the edit
-            let mut read = input_brep(&case).unwrap_or_else(|e| panic!("{name}: {e:?}"));
-            let input = super::validation::soundness(&mut Kernel::default(), &mut read)
-                .unwrap()
-                .check
-                .lines();
-            if !input.is_empty() {
-                inputs_with_lines.push(format!("{name} ({})", input.len()));
-            }
-            for (bi, mut b) in written.into_iter().enumerate() {
-                bodies += 1;
-                let mut body_open = false;
-                for e in solidcore::topology::brep::p1::edges(&b, None).expect("edges") {
-                    let tol = b.edge(e).expect("edge").tolerance;
-                    let key = (unit.to_string(), name.to_string(), bi, e.index() as usize);
-                    for (eu, bound) in
-                        crate::certify::trim_tolerance::trim_bounds_any_surface(&k, &b, e)
-                    {
-                        trims += 1;
-                        let mean_value = match bound {
-                            Some(x) if x > tol => {
-                                crate::trims_on_edges::certify_edgeuse(&k, &b, eu, tol / 8.0)
-                                    .ok()
-                                    .filter(crate::trims_on_edges::TrimCertificate::holds)
-                            }
-                            _ => None,
-                        };
-                        match (bound, mean_value) {
-                            (Some(x), None) if x <= tol => by_kernel += 1,
-                            (Some(x), Some(c)) => fallback.push(format!(
-                                "{name} body {bi} edge {} use {}: kernel B {x:e} over {tol:e}; \
-                                 proved {:e} by trims_on_edges::certify_edgeuse",
-                                e.index(),
-                                eu.index(),
-                                c.bound
-                            )),
-                            (None, _) if open.contains(&key) => {
-                                open_trims += 1;
-                                body_open = true;
-                                open_seen.insert(key.clone());
-                            }
-                            (x, _) => failures.push(format!(
-                                "{name} body {bi} edge {} use {}: B {x:?} over {tol:e}",
-                                e.index(),
-                                eu.index()
-                            )),
+        let case = crate::case::regression_case(&Runner, name);
+        crate::certify::watch_written();
+        let out = Runner.run_rust(&case);
+        let written = crate::certify::take_written();
+        let out = out.unwrap_or_else(|e| panic!("{name}: {e:?}"));
+        assert!(!written.is_empty(), "{name}: no body written");
+        // the input model's own level 2 lines, figures and all, before the edit
+        let mut read = input_brep(&case).unwrap_or_else(|e| panic!("{name}: {e:?}"));
+        let input = super::validation::soundness(&mut Kernel::default(), &mut read)
+            .unwrap()
+            .check
+            .lines();
+        for (bi, mut b) in written.into_iter().enumerate() {
+            bodies += 1;
+            let mut body_open = false;
+            for e in solidcore::topology::brep::p1::edges(&b, None).expect("edges") {
+                let tol = b.edge(e).expect("edge").tolerance;
+                let key = (unit.to_string(), name.to_string(), bi, e.index() as usize);
+                for (eu, bound) in
+                    crate::certify::trim_tolerance::trim_bounds_any_surface(&k, &b, e)
+                {
+                    trims += 1;
+                    let mean_value = match bound {
+                        Some(x) if x > tol => {
+                            crate::trims_on_edges::certify_edgeuse(&k, &b, eu, tol / 8.0)
+                                .ok()
+                                .filter(crate::trims_on_edges::TrimCertificate::holds)
                         }
+                        _ => None,
+                    };
+                    match (bound, mean_value) {
+                        (Some(x), None) if x <= tol => by_kernel += 1,
+                        (Some(x), Some(c)) => fallback.push(format!(
+                            "{name} body {bi} edge {} use {}: kernel B {x:e} over {tol:e}; \
+                             proved {:e} by trims_on_edges::certify_edgeuse",
+                            e.index(),
+                            eu.index(),
+                            c.bound
+                        )),
+                        (None, _) if open.contains(&key) => {
+                            open_trims += 1;
+                            body_open = true;
+                            open_seen.insert(key.clone());
+                        }
+                        (x, _) => failures.push(format!(
+                            "{name} body {bi} edge {} use {}: B {x:?} over {tol:e}",
+                            e.index(),
+                            eu.index()
+                        )),
                     }
                 }
-                if !body_open {
-                    super::certify_body(name, &out, "", &mut b, None, &input, &[], false);
-                }
+            }
+            if !body_open {
+                super::certify_body(name, &out, "", &mut b, None, &input, &[], false);
             }
         }
         eprintln!(
-            "local_operation_bodies_are_certified: {} cases, {bodies} bodies, {trims} trims: \
-             {by_kernel} by the kernel's bound, {} by the mean-value certifier, {open_trims} \
-             open; inputs with level 2 lines of their own: {inputs_with_lines:?}; by the \
-             mean-value certifier:\n{}",
-            CASES.len(),
+            "{name}: {bodies} bodies, {trims} trims: {by_kernel} by the kernel's bound, {} by \
+             the mean-value certifier, {open_trims} open; the input's own level 2 lines: {}; by \
+             the mean-value certifier:\n{}",
             fallback.len(),
+            input.len(),
             fallback.join("\n")
         );
         assert!(
             failures.is_empty(),
-            "{} failures:\n{}",
+            "{name}: {} failures:\n{}",
             failures.len(),
             failures.join("\n")
         );
-        assert_eq!(open_seen, open, "not-enclosed entries not reached");
-        assert_eq!(bodies, CASES.len(), "one body per case");
+        assert_eq!(open_seen, open, "{name}: not-enclosed entries not reached");
+        assert_eq!(bodies, 1, "{name}: one body");
         assert_eq!(
             fallback.len(),
-            MEAN_VALUE_CERTIFIED,
-            "trims certified by the mean-value certifier, not the kernel's bound (#22037)"
+            by_mean_value,
+            "{name}: trims certified by the mean-value certifier, not the kernel's bound (#22037)"
         );
-        assert_eq!(inputs_with_lines, INPUT_LINES, "inputs with level 2 lines");
+        assert_eq!(
+            input.len(),
+            input_lines,
+            "{name}: the input model's own level 2 lines"
+        );
     }
-
-    /// The trims of [`CASES`]' bodies whose kernel bound is over their edge's tolerance and
-    /// which the mean-value certifier proves instead (#22037): edge 89 of the four `fc`
-    /// cases (bound 6.4e-3, proved 9.0e-7, tolerance 1e-5), and two each of `gen0000`,
-    /// `gen0031`, `gen0041` and `gen0070` (bounds 8.5e-4 to 1.9e-2, proved at most 2.6e-6,
-    /// tolerances 1e-5 and 2e-5), and edges 23 and 24 of `gen0050`, whose revolved circle's
-    /// side round the axis is turned on as its torus (#14370; bounds 3.5e-4 and 2.5e-4,
-    /// proved 4.8e-7 and 2.5e-6, tolerances 1e-5 and 2e-5). A change in the kernel's
-    /// enclosure shows here.
-    const MEAN_VALUE_CERTIFIED: usize = 14;
-
-    /// The cases whose input model's `check_brep` level 2 reports lines of its own, with
-    /// their count: `Solids/nurb_fillet.smb`'s B-spline surface discontinuity across a knot
-    /// and three curve kinks at interior knots, which its four `fc` bodies keep.
-    const INPUT_LINES: [&str; 4] = ["fc0000 (4)", "fc0006 (4)", "fc0008 (4)", "fc0025 (4)"];
 }
 
 /// The `blend.feature_executive` rows the copy moves (6: the four `extrusion.smb` rows move
