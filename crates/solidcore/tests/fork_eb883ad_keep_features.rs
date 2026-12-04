@@ -399,13 +399,7 @@ fn cone_pit(k: &mut Kernel, block: Brep) -> Result<Brep> {
 #[test]
 fn cylinders_keep_their_pinned_volumes() {
     let column = column_under_footprint();
-    let v = assert_pinned(
-        cylinder_boss,
-        8.0,
-        23528.165527389272,
-        23528.16549340516,
-        9,
-    );
+    let v = assert_pinned(cylinder_boss, 8.0, 23528.165527389272, 23528.16549340516, 9);
     assert_near_closed_form(v, featured_rounded(true, 8.0) + column);
     let v = assert_pinned(
         cylinder_hole,
