@@ -39,7 +39,7 @@ jobs:
         uses: ./.github/actions/upstream
       - run: rustup show active-toolchain || rustup toolchain install
       - name: solidcore tests J touches
-        run: cargo test -p solidcore --lib -- kernel::tests::work_counters curve::curve::p8::
+        run: cargo test -p solidcore --lib -- kernel::tests::work_counters curve::curve::p8
       - name: goldens crate lib tests
         shell: bash
         run: |
