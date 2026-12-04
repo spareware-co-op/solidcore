@@ -1,0 +1,76 @@
+# Scratch: read probe r3 (never merged; the branch is deleted after). blend.fillet_executive_p3's
+# moved cases (from the second sort, run G3): each result body's mass values at the golden's
+# accuracy and at the integrator's finest, with their certified bands, in the libm build (the
+# final commit) and the C library's (the seam fix).
+name: same maths read r3
+on:
+  push:
+    branches: ['probe/same-maths-r3*']
+permissions:
+  contents: read
+  actions: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  SOLIDCORE_REQUIRE_UPSTREAM: "1"
+  LIBM: 81336090d27891d8ad8bcdc2740ed453226d65da
+  CLIB: 92e610edfa458e7cf63e9cb9609c3a459607f461
+  G3: "47307571177"
+jobs:
+  read:
+    name: ${{ matrix.at }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        at: [libm, clib]
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.at == 'libm' && env.LIBM || env.CLIB }}
+      - uses: actions/checkout@v4
+        with:
+          path: probe-src
+      - name: Upstream sources (TestFiles)
+        uses: ./.github/actions/upstream
+      - name: Put the probe in
+        run: |
+          cp probe-src/probe/end_to_end.rs crates/goldens/src/units/blend_fillet_executive_p3/end_to_end.rs
+          git status --short && git log -1 --format='%H %s'
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: cargo test --profile goldens -p goldens --lib --no-run
+      - name: Wait for the sort run, then take its list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run watch "$G3" -R "$GITHUB_REPOSITORY" --interval 60 > /dev/null || true
+          gh run download "$G3" -R "$GITHUB_REPOSITORY" -n sort-read -D sort-read
+          awk -F'\t' '$1=="blend.fillet_executive_p3"{print $2}' sort-read/sort.tsv > mass-cases.txt
+          wc -l mass-cases.txt
+      - name: Mass values and bands
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          PROBE_MASS_CASES=$GITHUB_WORKSPACE/mass-cases.txt cargo test --profile goldens -p goldens --lib zz_probe_mass -- --nocapture > mass-${{ matrix.at }}.txt 2>&1
+          echo "exit $?"
+          grep -c '^PROBE-MASS' mass-${{ matrix.at }}.txt
+          tail -5 mass-${{ matrix.at }}.txt
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r3-${{ matrix.at }}
+          path: |
+            mass-*.txt
+            mass-cases.txt
+          if-no-files-found: ignore
