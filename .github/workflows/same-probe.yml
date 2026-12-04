@@ -1,0 +1,80 @@
+# Scratch: probes of the two solidcore-ops faults the maths through libm shows, at the libm
+# merge and, for comparison, at the seam fix on the C library's maths; never merged, the
+# branch is deleted after.
+name: same maths probe
+on:
+  push:
+    branches: ['probe/same-maths-p*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+jobs:
+  probe:
+    name: ${{ matrix.at.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        at:
+          - {name: libm, sha: 32de473f2afc6162b0dbf482b589c9cc0241d793}
+          - {name: clib, sha: 92e610edfa458e7cf63e9cb9609c3a459607f461}
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          grep -m1 'model name' /proc/cpuinfo
+      - uses: actions/checkout@v4
+        with:
+          path: probe-src
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.at.sha }}
+          path: src
+      - name: Put the probes in
+        run: |
+          cp probe-src/probe/assert_edge.rs src/crates/solidcore/src/topology/brep/validation/assert_valid/edge.rs
+          cp probe-src/probe/topo_edge.rs src/crates/solidcore/src/topology/edge.rs
+          cp probe-src/probe/topology.rs src/crates/solidcore/src/topology.rs
+          cp probe-src/probe/p4.rs src/crates/solidcore/src/boolean/merge/p4.rs
+          cp probe-src/probe/topology_proto_topology_p3.rs src/crates/solidcore/src/topology/proto_topology/p3.rs
+          cp probe-src/probe/topology_proto_topology_p2.rs src/crates/solidcore/src/topology/proto_topology/p2.rs
+          cp probe-src/probe/topology_proto_topology_p2_imprint_ends.rs src/crates/solidcore/src/topology/proto_topology/p2/imprint_ends.rs
+          cp probe-src/probe/topology_proto_topology_p1_proto.rs src/crates/solidcore/src/topology/proto_topology/p1/proto.rs
+          cp probe-src/probe/boolean_topology_intersector_p2.rs src/crates/solidcore/src/boolean/topology_intersector/p2.rs
+          cp probe-src/probe/boolean_topology_intersector_curved_strip.rs src/crates/solidcore/src/boolean/topology_intersector/curved_strip.rs
+          cat probe-src/probe/boolean_probe.rs >> src/crates/solidcore-ops/tests/boolean.rs
+          cat probe-src/probe/sweep_probe.rs >> src/crates/solidcore-ops/tests/controlled_sweep.rs
+          cd src && git status --short && git log -1 --format='%H %s'
+      - working-directory: src
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Build
+        working-directory: src
+        run: cargo nextest run -p solidcore-ops --test boolean --test ops --cargo-profile goldens --no-run
+      - name: Run the probes
+        working-directory: src
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          export SC_PROBE=1
+          f='test(=zz_probe_insert)'
+          cargo nextest run -p solidcore-ops --test boolean --test ops --cargo-profile goldens --no-fail-fast --no-capture -E "$f" > ../probe.txt 2>&1
+          grep -E 'PROBE-(IV|DROP|STRIP|SET)|PASS|FAIL|panicked' ../probe.txt | cut -c1-400 | head -300
+          cp crates/solidcore-ops/probe2-*.txt .. 2>/dev/null
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-${{ matrix.at.name }}
+          path: '*.txt'
