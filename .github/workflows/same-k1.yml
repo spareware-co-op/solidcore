@@ -1,0 +1,46 @@
+# Scratch: which commit of the fix branch moves the goldens test gen0433_puts_two_certified_curved_
+# pieces_on_their_edges (it passes at the maths-only commit, fails at the final one); never merged,
+# the branch is deleted after.
+name: same maths gen0433 bisect
+on:
+  push:
+    branches: ['probe/same-maths-k1*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  SOLIDCORE_REQUIRE_UPSTREAM: "1"
+jobs:
+  run:
+    name: ${{ matrix.at }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        at:
+          - 32de473f2afc6162b0dbf482b589c9cc0241d793
+          - d0855929789f8308015987af5a7c64c424be8344
+          - 67d3ca517abeed0395f2c6f4a6809548b7668400
+          - 1471da4afc8468873a6a27aa5989279fb4ca9f15
+          - a90c5d4409495559f7fc5a6306d07e837c0e8ba6
+          - 2cc3839901dd791d8e7c39e30a6c6a2f8eea42ed
+    steps:
+      - name: Room
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.at }}
+      - name: Upstream sources (TestFiles)
+        uses: ./.github/actions/upstream
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: cargo test --profile goldens -p goldens --lib --no-run
+      - name: Test
+        shell: bash
+        run: |
+          set +e -o pipefail
+          cargo test --profile goldens -p goldens --lib -- gen0433 --nocapture 2>&1 | tail -40
+          true
