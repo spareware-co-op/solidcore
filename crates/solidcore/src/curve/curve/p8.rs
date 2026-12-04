@@ -2962,6 +2962,12 @@ impl Curve {
     /// on; joined to the range, the range started inside that stretch and the union's
     /// relate found two edges of one body for one of the other, Status 1001.)
     ///
+    /// Only a caller that names a contact tolerance (`contact_tol > 0`: the zone
+    /// tolerances' callers, as the boolean's) tells a point with no contact of its own from
+    /// a contact. With none ([`Curve::global_curve_intersect`]), every solution within
+    /// `dist_tol` is a contact of the global solve, as upstream reports it, and nothing
+    /// joins.
+    ///
     /// # Errors
     ///
     /// Those of [`curves_stay_within`] that carry no upstream status (one that does leaves
@@ -2974,6 +2980,10 @@ impl Curve {
         dist_tol: f64,
         contact_tol: f64,
     ) -> Result<()> {
+        // no contact tolerance named (or a NaN one): every solution is a contact
+        if !(contact_tol > 0.0) {
+            return Ok(());
+        }
         let mut ii = 0;
         while ii < sols.len() {
             let point = sol_at(sols, ii)?;
@@ -4683,8 +4693,9 @@ mod tests {
     /// curve. The insert union under libm's maths had such a point: the global solve's next
     /// leaf pair stopped on the flank of the floor arc's touch, past the range's leaf pair,
     /// and the point became a vertex splitting both curves. A contact of its own, a point
-    /// past the stretch, and a point that does not continue the range in both parameters
-    /// are kept.
+    /// past the stretch, a point that does not continue the range in both parameters, a
+    /// point inside a longer stretch that reaches another solution, and every point where
+    /// no contact tolerance is named are kept.
     #[test]
     fn a_point_on_a_ranges_stretch_joins_the_range() {
         let k = Kernel::default();
@@ -4708,6 +4719,15 @@ mod tests {
         let a = polyline(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]]);
         let b = polyline(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 4e-3, 0.0]]);
         let range = sol(SolutionType::RangeOfValues, [0.0, 0.0], [0.5, 0.5]);
+        // with no contact tolerance named (0, or NaN), every solution is a contact: none joins
+        for none in [0.0, f64::NAN] {
+            let mut sols = SolutionArray::new();
+            sols.add(&range);
+            sols.add(&point([0.6, 0.6], 8e-4));
+            a.points_on_a_ranges_stretch(&k, &mut sols, &b, tol, none)
+                .unwrap();
+            assert_eq!(sols.len(), 2, "{none}");
+        }
         // the flank point after the range joins it: the range ends at the point, with its gap
         let out = run(&a, &b, &[range, point([0.6, 0.6], 8e-4)]);
         assert_eq!(out.len(), 1);
