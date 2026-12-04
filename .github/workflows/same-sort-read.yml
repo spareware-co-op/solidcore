@@ -28,6 +28,14 @@ jobs:
           run-id: ${{ env.RUN }}
           github-token: ${{ github.token }}
           path: art
+      - name: Look
+        run: |
+          for u in nlib.spiral blend.fillet_executive_p3; do
+            echo "== $u stored"; sed -n 1,3p clib/crates/goldens/expected/$u.jsonl | cut -c1-700
+            echo "== $u blessed"; sed -n 1,3p art/sort-libm/goldens-libm/$u.jsonl | cut -c1-700
+          done
+          echo "== out-libm FAIL context"; grep -n -B2 -A12 '^FAIL' art/sort-libm/out-libm.txt | cut -c1-300 | head -120
+          echo "== out-libm line kinds"; cut -c1-12 art/sort-libm/out-libm.txt | sort | uniq -c | sort -rn | head -20
       - name: Sort
         run: |
           ls art art/*/ | head -40
