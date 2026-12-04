@@ -3052,6 +3052,7 @@ impl Curve {
                 }
                 put_at(sols, jj, &range)?;
                 sols.remove_at(ii, 1);
+                k.work_counters.add_point_joined_to_range();
                 joined = true;
                 break;
             }
@@ -4736,12 +4737,15 @@ mod tests {
         assert_eq!(out[0].start.parameters[..2], [0.0, 0.0]);
         assert_eq!(out[0].end.parameters[..2], [0.6, 0.6]);
         assert_eq!(out[0].end.solution_value, 8e-4);
+        // each join is counted, and only a join
+        assert_eq!(k.work_counters.points_joined_to_ranges(), 1);
         // a contact of its own (its gap at most the contact tolerance, or NaN) is kept
         for gap in [contact, f64::NAN] {
             assert_eq!(run(&a, &b, &[range, point([0.6, 0.6], gap)]).len(), 2);
         }
         // and so is a point past the stretch (the curves 1.6e-3 apart at t = 0.7)
         assert_eq!(run(&a, &b, &[range, point([0.7, 0.7], 8e-4)]).len(), 2);
+        assert_eq!(k.work_counters.points_joined_to_ranges(), 1);
 
         // the other curve the other way round: the range runs down its parameter, as the
         // floor arc's did, and the point continues it there

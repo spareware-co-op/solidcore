@@ -253,6 +253,7 @@ pub struct WorkCounters {
     orient_boxes: Cell<u64>,
     ball_certified_roots: Cell<u64>,
     curved_edge_runs: Cell<u64>,
+    points_joined_to_ranges: Cell<u64>,
     blends_recertified: Cell<u64>,
     vertex_drops: Cell<u64>,
     seam_tests: Cell<u64>,
@@ -603,6 +604,15 @@ impl WorkCounters {
         self.curved_edge_runs.get()
     }
 
+    /// Point solutions of a curve/curve intersection joined to a neighbouring range as its
+    /// end (`Curve::points_on_a_ranges_stretch`, #1513): each certified to keep the two
+    /// curves within the tolerance between the point and the range (`curves_stay_within`).
+    /// Not the fork's (a test's witness that a body reaches the join).
+    #[must_use]
+    pub fn points_joined_to_ranges(&self) -> u64 {
+        self.points_joined_to_ranges.get()
+    }
+
     /// Procedural blends recertified as a record's faces got their definitions back
     /// (`surface::procedural_blend::convert::definition_surface`): each certificate that
     /// ran, not each blend [`Kernel::recertify_memo`] answered. Not the fork's (a test's
@@ -816,6 +826,7 @@ impl WorkCounters {
         self.line_boxes_dropped.set(0);
         self.line_boxes_dropped_across.set(0);
         self.curved_edge_runs.set(0);
+        self.points_joined_to_ranges.set(0);
         self.blends_recertified.set(0);
         self.vertex_drops.set(0);
         self.seam_tests.set(0);
@@ -1159,6 +1170,12 @@ impl WorkCounters {
     pub(crate) fn add_curved_edge_run(&self) {
         self.curved_edge_runs
             .set(self.curved_edge_runs.get().saturating_add(1));
+    }
+
+    /// Counts one point solution joined to a range as its end.
+    pub(crate) fn add_point_joined_to_range(&self) {
+        self.points_joined_to_ranges
+            .set(self.points_joined_to_ranges.get().saturating_add(1));
     }
 
     /// Counts one procedural blend recertified as its record's face got it back.
@@ -2229,9 +2246,10 @@ mod tests {
                 w.merge_record_visits(),
                 w.infinite_region_searches(),
                 w.curved_edge_runs(),
+                w.points_joined_to_ranges(),
             )
         };
-        assert_eq!(counts(w), (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        assert_eq!(counts(w), (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
         w.add_face_pair();
         w.add_face_pair();
         w.add_loop_classified();
@@ -2247,11 +2265,13 @@ mod tests {
         w.add_infinite_region_search();
         w.add_infinite_region_search();
         w.add_curved_edge_run();
-        assert_eq!(counts(w), (2, 1, 1, 1, 3, 1, 1, 1, 3, 2, 1));
+        w.add_point_joined_to_range();
+        w.add_point_joined_to_range();
+        assert_eq!(counts(w), (2, 1, 1, 1, 3, 1, 1, 1, 3, 2, 1, 2));
         // each kernel counts its own work
         assert_eq!(Kernel::default().work_counters.face_pairs(), 0);
         w.reset();
-        assert_eq!(counts(w), (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        assert_eq!(counts(w), (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
     }
 
     #[test]

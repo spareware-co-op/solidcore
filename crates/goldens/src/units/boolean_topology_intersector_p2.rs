@@ -1135,10 +1135,17 @@ mod tests {
     /// `IntersectTopology` of `plane_circ.smb` with `Endcap.smb` (approximation 0.01) now
     /// ends with 5 proto vertices and 3 proto edges, where with the flag off it kept 8 and 5.
     /// Two curved pieces of the intersection, each tangent to a B-spline edge of an operand
-    /// at both its ends and proved within the intersection tolerance (7.6e-3) of that edge as
-    /// a whole (`curve_runs_along`'s certified Hausdorff bound), are classified on those
-    /// edges, so the edges stand for them instead of two new proto edges. This replays the
-    /// row and checks that it went through exactly those two certificates.
+    /// at both its ends, are classified on those edges, so the edges stand for them instead
+    /// of two new proto edges. Each piece runs from the end of a range the curve/curve solve
+    /// finds on the edge to a point solution with no contact of its own (4.5e-3 and 4.0e-4
+    /// off the edge). Since #1513 that point joins the range
+    /// (`Curve::points_on_a_ranges_stretch`), certified to keep the two curves within the
+    /// solve's tolerance (7.46e-3) between them (`curves_stay_within`), and the piece is
+    /// classified with the range. Before, the piece was left to the classification and
+    /// proved within the intersection tolerance (7.6e-3) of the edge as a whole
+    /// (`curve_runs_along`'s certified Hausdorff bound); the row is the same either way.
+    /// This replays the row and checks that it went through exactly those two joins, with no
+    /// piece left for `curve_runs_along`.
     #[test]
     fn gen0433_puts_two_certified_curved_pieces_on_their_edges() {
         let ctx = CaseContext {
@@ -1152,13 +1159,13 @@ mod tests {
         let Ok(p) = super::super::boolean_topology_intersector_p1::prepare(&k, &i) else {
             panic!("gen0433 prepares");
         };
-        let Ok((state, _, runs)) =
+        let Ok((state, _, [runs, joins])) =
             super::super::boolean_topology_intersector_p1::run_rust_script_counted(&i, p)
         else {
             panic!("gen0433 runs");
         };
         // IntersectTopology (45), status 0, then the manager's proto vertices, edges, faces
         assert_eq!(state.get(state.len() - 5..), Some(&[45.0, 0.0, 5.0, 3.0, 0.0][..]));
-        assert_eq!(runs, 2);
+        assert_eq!((runs, joins), (0, 2));
     }
 }

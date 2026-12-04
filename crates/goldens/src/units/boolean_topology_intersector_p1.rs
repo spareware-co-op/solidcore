@@ -3296,13 +3296,15 @@ fn run_rust_script(i: &Inputs, p: Prepared) -> Result<(Vec<f64>, Vec<usize>), Fa
     run_rust_script_counted(i, p).map(|(o, marks, _)| (o, marks))
 }
 
-/// [`run_rust_script`], with the script's kernel's count of curved intersection pieces
-/// certified to run along a face edge (`WorkCounters::curved_edge_runs`, WR-305).
+/// [`run_rust_script`], with the script's kernel's counts of curved intersection pieces
+/// certified to run along a face edge (`WorkCounters::curved_edge_runs`, WR-305) and of
+/// point solutions joined to a range as its end (`WorkCounters::points_joined_to_ranges`,
+/// #1513), in that order.
 #[allow(clippy::too_many_lines)]
 pub(super) fn run_rust_script_counted(
     i: &Inputs,
     p: Prepared,
-) -> Result<(Vec<f64>, Vec<usize>, u64), Fail> {
+) -> Result<(Vec<f64>, Vec<usize>, [u64; 2]), Fail> {
     let Prepared { mut two, ops, cut } = p;
     let mut k = crate::runner_kernel();
     let hb = two.breps[1].as_ref().map(|_| brep_h(1));
@@ -3813,7 +3815,12 @@ pub(super) fn run_rust_script_counted(
     }
     let _ = registered;
     put_cut(&mut o, cut.as_ref());
-    Ok((o, marks, k.work_counters.curved_edge_runs()))
+    let w = &k.work_counters;
+    Ok((
+        o,
+        marks,
+        [w.curved_edge_runs(), w.points_joined_to_ranges()],
+    ))
 }
 
 // ---- part 2's ops (unit boolean.topology_intersector_p2), Rust side -----------------------
