@@ -255,6 +255,12 @@ fn rounded_with(feature: Feature, r: f64) -> Result<(f64, usize)> {
 /// back by their last bit, onto main's figures from before WR-729 (the cone boss onto its
 /// 70-digit reference's nearest double), and the prism boss and r 1.9 cylinder boss by
 /// their last bit.
+/// The maths through libm (#1513: the same bits on every target) moves the r 8 cylinder boss
+/// by its last bit onto its 70-digit reference's nearest double (0.26 ulp off the reference,
+/// from 0.74), and the cone boss by its last bit, 1.34 ulp off its reference (from 0.34),
+/// inside its sum's rounding bound
+/// (`transposed_pins_lie_within_their_sums_rounding_of_the_references`): rounding, not the
+/// integral.
 ///
 /// `was` is the figure before `brep_volume` closed the tolerant edges' gaps (#16735); where it
 /// differs, the move is checked to be that integrator's leak (`support/volume_leak.rs`).
@@ -397,7 +403,7 @@ fn cylinders_keep_their_pinned_volumes() {
         cylinder_boss,
         8.0,
         23528.165527389272,
-        23528.165493405155,
+        23528.16549340516,
         9,
     );
     assert_near_closed_form(v, featured_rounded(true, 8.0) + column);
@@ -467,7 +473,7 @@ fn transposed_pins_lie_within_their_sums_rounding_of_the_references() {
     let pins: [(Feature, f64, f64, &str, f64, usize); 3] = [
         (
             cylinder_boss,
-            23528.165493405155,
+            23528.16549340516,
             23528.165493405155,
             "23528.1654934051575356764322355",
             23528.16549340516,
@@ -475,7 +481,7 @@ fn transposed_pins_lie_within_their_sums_rounding_of_the_references() {
         ),
         (
             cone_boss,
-            23501.985554625244,
+            23501.985554625247,
             23501.985554625244,
             "23501.9855546252425920225768740",
             23501.985554625244,
@@ -516,7 +522,7 @@ fn transposed_pins_lie_within_their_sums_rounding_of_the_references() {
 fn cones_keep_their_pinned_volumes() {
     // the boss's footprint (radius 2) swept down to the round, as keep features continues a
     // boss's walls along the top's normal
-    let v = assert_pinned(cone_boss, 8.0, 23501.985588609361, 23501.985554625244, 11);
+    let v = assert_pinned(cone_boss, 8.0, 23501.985588609361, 23501.985554625247, 11);
     assert_near_closed_form(
         v,
         rounded_r8() + frustum(2.0, 1.0, 5.0) + column_under_footprint(),

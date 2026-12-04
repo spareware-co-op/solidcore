@@ -1963,15 +1963,22 @@ mod tests {
     /// The drop decided on the fixture's real intersection list (the kernel's test seam
     /// runs [`drop_strip_crossings`] on a copy of it where the union's topology intersector
     /// calls it): the dropped curve C goes at the intersector's tolerance 5e-6 (one
-    /// interval), and at 1e-7, above every certified quantity (C's interval starts where
-    /// C leaves E, on E: MEASURED the strip's enclosure 9.8e-11, C's gap 2.7e-11 and N's
-    /// piece's gap 1.38e-8, each plus the net's bound `ε` 1.21e-8, all below 2.6e-8), and
+    /// interval), and at 1e-6, above every certified quantity (C runs the strip's length,
+    /// from its far end at z = -24 to where it leaves E, on E: MEASURED C's far end 3.78e-7
+    /// from its UV image's point, the strip's enclosure 9.8e-11, C's gap 3.83e-7 and N's
+    /// piece's gap 1.38e-8, each plus the net's bound `ε` 1.21e-8, all below 4e-7), and
     /// stays (none) when any one check refuses:
-    /// - at 1e-8 (below the net's bound `ε`, MEASURED 1.21e-8): the strip's enclosure and
-    ///   other checks refuse (likewise);
+    /// - at 1e-7, and at 1e-8 (below the net's bound `ε` too): C's far end is farther than
+    ///   that from its UV image's point, and the check of C's ends refuses (the cheap filter
+    ///   of [`Strip::strip_beside`]);
     /// - at 5e-6 with 1 added to the strip's enclosure ([`strip_within`]), to C's gap or
     ///   to N's piece's gap ([`gap_within`]), or with a synthetic interval end on N at the
     ///   middle of its piece ([`Strip::other_event_on`]).
+    ///
+    /// The maths through libm (#1513) marches another C in the strip (the module docs: the
+    /// marching finds C anywhere in it), whose far end is 3.78e-7 from its UV image's point;
+    /// with the C library's maths C's gap was 2.7e-11 (all below 2.6e-8) and C went at 1e-7.
+    /// The certificate is the same; the run above every quantity is 1e-6.
     ///
     /// The union itself goes on with the real drop at the real tolerance.
     #[test]
@@ -1990,6 +1997,7 @@ mod tests {
         };
         let runs = vec![
             run(5e-6, [0.0; 3], false),
+            run(1e-6, [0.0; 3], false),
             run(1e-7, [0.0; 3], false),
             run(1e-8, [0.0; 3], false),
             run(5e-6, [1.0, 0.0, 0.0], false),
@@ -2000,7 +2008,7 @@ mod tests {
         k.strip_probe.lock().unwrap().runs = runs;
         boolean_union(&mut k, body, kept).unwrap();
         let dropped = core::mem::take(&mut k.strip_probe.lock().unwrap().dropped);
-        assert_eq!(dropped, [1, 1, 0, 0, 0, 0, 0]);
+        assert_eq!(dropped, [1, 1, 0, 0, 0, 0, 0, 0]);
     }
 
     /// [`net_of`]'s bound is the bound of the definition a B-spline surface keeps (a screw
