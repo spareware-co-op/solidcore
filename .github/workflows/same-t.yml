@@ -1,0 +1,82 @@
+# Scratch: the five solidcore tests the maths through libm moves, read to cause: their values
+# and the checks that refuse, at the libm merge and at the seam fix on the C library's maths;
+# never merged, the branch is deleted after.
+name: same maths tests probe
+on:
+  push:
+    branches: ['probe/same-maths-t*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  CARGO_PROFILE_GOLDENS_DEBUG: line-tables-only
+jobs:
+  probe:
+    name: ${{ matrix.at.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        at:
+          - {name: libm, sha: 32de473f2afc6162b0dbf482b589c9cc0241d793}
+          - {name: clib, sha: 92e610edfa458e7cf63e9cb9609c3a459607f461}
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          path: probe-src
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.at.sha }}
+          path: src
+      - name: Put the probes in
+        run: |
+          S=src/crates/solidcore
+          cp probe-src/probe/topo_edge.rs $S/src/topology/edge.rs
+          cp probe-src/probe/boolean_topology_intersector_p2.rs $S/src/boolean/topology_intersector/p2.rs
+          cp probe-src/t5/curved_strip.rs $S/src/boolean/topology_intersector/curved_strip.rs
+          cp probe-src/t5/certify.rs $S/src/blend/blend_setback/certify.rs
+          cp probe-src/t5/graph.rs $S/src/blend/blend_setback/graph.rs
+          cp probe-src/t5/scale.rs $S/src/blend/blend_setback/scale.rs
+          cp probe-src/t5/blend_corner_setback.rs $S/src/blend/blend_corner/setback.rs
+          cat probe-src/t5/volumes_test.rs >> $S/tests/fork_eb883ad_keep_features.rs
+          cat probe-src/t5/vertices_test.rs >> $S/tests/issue_17985_projected_arc_vertex_tolerance.rs
+          cd src && git status --short && git log -1 --format='%H %s'
+      - working-directory: src
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+      - name: Build
+        working-directory: src
+        run: cargo nextest run -p solidcore --lib --test blend --test topology --cargo-profile goldens --no-run
+      - name: Run the probes
+        working-directory: src
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          export SC_PROBE=1
+          run() { cargo nextest run -p solidcore $1 --cargo-profile goldens --no-fail-fast --no-capture -E "$2" > ../$3.txt 2>&1; echo "$3 exit $?"; }
+          run --lib 'test(=boolean::topology_intersector::curved_strip::tests::the_strip_drop_keeps_the_curve_when_a_check_refuses)' strip
+          run '--test blend' 'test(=fork_eb883ad_keep_features::zz_probe_volumes)' volumes
+          run '--test blend' 'test(=issue_2365_nxn_setback_corners::every_box_corner_r3_setback_3_5_is_refused_naming_the_setback_that_builds)' setback
+          run '--test topology' 'test(=issue_17985_projected_arc_vertex_tolerance::zz_probe_vertices)' vertices
+          grep -E 'PROBE-STRIP (uv_end|refused|within|certified|candidates)|PASS|FAIL' ../strip.txt | cut -c1-400 | head -80
+          grep -E 'PROBE-VOL|PASS|FAIL' ../volumes.txt
+          grep -E 'PROBE-VX|PASS|FAIL' ../vertices.txt
+          grep -E 'PROBE-SB (model k=.*(ok|ks)|scale|real)|PASS|FAIL|panicked' ../setback.txt | cut -c1-300 | head -80
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t-${{ matrix.at.name }}
+          path: '*.txt'
