@@ -492,7 +492,10 @@ The sites move to the rule one at a time (§10, "The coincidence rule in migrati
   vertex though it lies farther from the average the pair was placed at;
 - a point of a curve on the vertex where a seam ends on a boundary of material (the seam stretch
   of `edge_solutions`, `intersect/curve_class/p9.rs`; "Seams and poles" below), with the proto
-  vertices: within the larger tolerance, not the band of both.
+  vertices: within the larger tolerance, not the band of both. The curve's contact with that
+  vertex (`intersect_vertices_in`, `p5.rs`) and a run of the curve along an edge of material
+  that ends there (`runs_held_to_seam_ends`, `p9.rs`) read it the same way (fork,
+  spareware-co-op/solidcore).
 - When two source edges produce overlapping proto edges, `resolve_overlapping_proto_edges`
   (`topology/proto_topology/p3.rs`) compares their curves over the trimmed intervals.
   For this search, each edge's zone is capped at its owning B-rep's tolerance, with the
@@ -771,6 +774,24 @@ vertex (`BoundaryEdge::seam` carries the two). Upstream's band of both tolerance
 let a curve leaving a cylinder's seam run "along" it to a point 2.2e-5 to 2.4e-5 from the seam's
 end vertex, which the proto vertices hold apart from the vertex: the bar the seam vertex lies that
 far off (`a_cut_whose_seam_edge_ends_within_tolerance_across_the_seam_is_valid`) came out empty.
+
+The curve's other contacts with that vertex read it the same way (fork, spareware-co-op/solidcore;
+`SeamRole::End`, `seam_role`, `topology/vertex.rs`). In that cut, with the circle's centre `d`
+from 2.01e-5 to 2.82e-5 off the bar's edge, the vertex where the wall's seam ends on the circle
+lies `d` / sqrt 2 (1.42e-5 to 2e-5) from each of the two bar faces beside the edge and `d` from the
+edge they share: within the band of both faces and outside it of their common edge, which one
+point cannot be. By the coincidence rule it is on neither. Within the band, the curve of the wall
+and the face beside the edge met the vertex (`intersect_vertices_in`, `p5.rs`), the wall's two
+curves left a slit there, and every region of the result was void. A curve meets the vertex only
+by the coincidence rule. The circle, an edge of material, is read the same way at the vertex: the
+intersector's coincidence check took the circle's chart end there as on the curve within the band,
+so the curve crossing the circle at 45 degrees 2.4e-5 from the vertex ran "along" it to the vertex,
+its piece took the circle for the wall it lies on and could not be imprinted, and the cut came out
+empty. A run along an edge of material with one end on such a vertex, which the curve does not
+reach by the coincidence rule, is the curves' crossing within it, solved from the run's other end
+(`runs_held_to_seam_ends`, `p9.rs`). The cut is one valid solid at every distance 1e-7 apart from
+1.99e-5 to 2.84e-5, both ways round (`the_seam_cut_is_one_valid_solid_across_the_window_0` to
+`_3`).
 
 "One edge or two" takes a seam for an intersection curve by the same reach
 (`find_edge_proved_along`, given the crossing face's surface), and the loop check takes an edge as
@@ -1142,7 +1163,9 @@ A reviewer can check each of these on a change to the boolean.
 - The coincidence rule in migration (§5, "The coincidence rule"): the side test of an edge use
   reads `zone_reach_3d` (the body's own tolerances, no contact floor); the proto vertices
   (`find_proto_vertex_within`, `DeclaredContact::overlaps`) and a seam's end vertex in the
-  seam stretch of `edge_solutions` read `coincidence_tol_3d`; the intersection
+  seam stretch of `edge_solutions`, in a curve's vertex contacts (`intersect_vertices_in`) and at
+  the end of a run along an edge of material (`runs_held_to_seam_ends`) read
+  `coincidence_tol_3d`; the intersection
   curve along an edge (`edge_solutions`), a vertex on a line edge (`split_edges_at_vertices`),
   the vertex pair of a proto vertex, the exactly placed combine radius, the interval along an
   edge (`classify_edge_interval`), the
