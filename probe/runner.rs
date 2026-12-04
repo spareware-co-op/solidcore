@@ -142,8 +142,7 @@ pub fn each_rust_output(
         let mut text = String::new();
         for c in &cases {
             text.push_str(&serde_json::json!({"name": c.name, "inputs": c.inputs}).to_string());
-            text.push('
-');
+            text.push('\n');
         }
         let _ = std::fs::write(path, text);
     }
