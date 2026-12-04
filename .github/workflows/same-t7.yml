@@ -1,0 +1,60 @@
+# Scratch: the goldens crate's own tests (cargo test -p goldens --lib) at the final commit, at
+# the maths-only commit and at the seam fix on the C library's maths, with the upstream test
+# files; each failing test with its message. Never merged; the branch is deleted after.
+name: same maths goldens tests
+on:
+  push:
+    branches: ['probe/same-maths-t7*']
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "3"
+  SOLIDCORE_REQUIRE_UPSTREAM: "1"
+  FINAL: 56869a2cc57dd513d18a8d4a55c516fea3c29e3a
+  MATHS: 32de473f2afc6162b0dbf482b589c9cc0241d793
+  CLIB: 92e610edfa458e7cf63e9cb9609c3a459607f461
+jobs:
+  run:
+    name: ${{ matrix.at }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        at: [final, maths, clib]
+    steps:
+      - name: Room and swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.at == 'final' && env.FINAL || matrix.at == 'maths' && env.MATHS || env.CLIB }}
+      - name: Upstream sources (TestFiles)
+        uses: ./.github/actions/upstream
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Build
+        run: cargo test --profile goldens -p goldens --lib --no-run
+      - name: Test
+        shell: bash
+        run: |
+          set +e -o pipefail
+          cargo test --profile goldens -p goldens --lib --no-fail-fast > t-${{ matrix.at }}.txt 2>&1
+          echo "exit $?"
+          grep -E '^test result' t-${{ matrix.at }}.txt
+          awk '/^failures:$/{f++} f==2 && /^    [a-z]/' t-${{ matrix.at }}.txt | sed 's/^ *//' > failed-${{ matrix.at }}.txt
+          wc -l failed-${{ matrix.at }}.txt
+          cat failed-${{ matrix.at }}.txt
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t7-${{ matrix.at }}
+          path: |
+            t-*.txt
+            failed-*.txt
