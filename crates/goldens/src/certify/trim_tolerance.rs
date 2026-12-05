@@ -128,7 +128,7 @@ const ROWS: &str = include_str!("trim_tolerance_rows.jsonl");
 ///   certified by the any-surface line enclosure lowered edges use since #21301. The class is
 ///   read by `kept_trim_rows` for its rows' kept trims (`heal.heal_data_p3`'s two
 ///   `r0.02_0.03` `s60` cones, edges 1 and 5, tolerance 1e-5) and by
-///   `operand_trim_rows`' `local_operation_bodies_are_certified` for its cases' trims (none
+///   `operand_trim_rows`' `local_operation::bodies_are_certified` for its cases' trims (none
 ///   now), [`not_enclosed_entries`];
 ///
 /// The test requires the uncertified edges to be exactly these, so an entry that becomes
