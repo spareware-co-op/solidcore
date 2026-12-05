@@ -51,6 +51,11 @@ path = "tests/panic_fuzz.rs"
 profile = []
 
 [dependencies]
+# Fork (spareware-co-op/solidcore): `math::det` calls libm (the Rust project's pure-Rust maths
+# library, MIT) for every transcendental function, pinned, so every processor gets the same
+# bits; and num-traits' `pow` (MIT OR Apache-2.0, in the tree already through spade) for `powi`.
+libm = "=0.2.16"
+num-traits = { version = "=0.2.19", default-features = false }
 serde = { version = "1", features = ["derive"] }
 spade = { version = "2.15", default-features = false, features = ["std"] }
 thiserror.workspace = true
