@@ -60,14 +60,36 @@ use crate::CaseContext;
 
 /// The moved values of each case whose moved values are all tolerances (positive; lowered,
 /// or raised to cover a trim's proved bound) and whose output changed nowhere else.
-/// `blend.fillet_executive_p3`'s `corner3x2-union-overhang-corner-edges6-13-r1` keeps its row
-/// with the entities of today's topology: reading an ellipse point's angle at its nearest point
-/// (`curve::ellipse::p2::foot_angle`, tangency-labs/solidcraft#24194) gives it the topology
-/// main's own run already has on macOS, whose vertex numbering differs from main's on Linux:
-/// edge 51's ends, vertices 44 and 46 (values 79 and 83) in main's Linux run, are 43 and 45
-/// (values 75 and 79), matched here by hand. Value 83 is then another vertex's,
-/// 4.0000000000555115e-5 in main's macOS run and in this one alike, so not a moved tolerance.
-/// Edge 51 is raised past the old tolerance, a [`DROP_MARGIN`] raise.
+/// Each row's `n` is a run of the maths through libm (`math::det`, the same bits on every
+/// processor), whose last bits move the bounds the lowered tolerances are made from. A case's
+/// output also differs from main's in last bits where its row lists nothing (coordinates,
+/// samples, mass terms: the goldens hold those); of its tolerances, the row lists each that
+/// differs from main's past the goldens' agreement rule (1e-9 relative), and leaves the ones libm
+/// moves within it (vertex reaches and bisected bounds, by rounding: 70 entities, at most
+/// 7.6e-10 relative) to the goldens as well.
+/// Rows key an entity by its arena index, and libm's run numbers some entities otherwise; each
+/// is matched here by hand, a vertex by its point and an edge by its ends' points, so a row
+/// still names main's entities. `topology.brep_cutting`'s `gen0014` keeps one more edge before
+/// them: its edges 58, 60, 66 and 68 are 59, 61, 67 and 69, every value the same.
+/// Two vertex reaches libm moves past that rule are not listed: `primitive.api_primitives`'
+/// `gen0129` vertex 9 (1e-5 to 1.000000001588822e-5) and `blend.fillet_executive_p3`'s
+/// `source-file-brick-all-edges` vertex 78, 118 in this run (4.000000359537434e-5 to
+/// 4.0000005393019374e-5): each is its edges' ends' reach, whose end distance moved by
+/// rounding, and main's tolerance covered those ends, so as a raise neither certifies.
+/// `topology.brep_mirror`'s `mat0076` (an invalid input, in `expected/known_failing.json`) is
+/// held: its edge 13 does not certify (`B` 6.931782991270364e-3 over 6.931782961405917e-3),
+/// and its edge 12 and vertex 9, lowered from 5.93e-2 to 8.04e-3 and 1.39e-2, are not listed.
+/// `blend.fillet_executive_p3`'s `corner3x2-union-overhang-corner-edges6-12-r1` and
+/// `corner3x2-union-overhang-corner-edges6-13-r1` keep their counts and reorder their vertices.
+/// In 6-12 edge 51's ends are vertices 41 and 44 (values 75 and 79), where the C library's run
+/// had 41 and 45 (values 75 and 83). In 6-13 they are 44 and 46 (values 79 and 83), main's own
+/// Linux numbering, where reading an ellipse point's angle at its nearest point
+/// (`curve::ellipse::p2::foot_angle`, tangency-labs/solidcraft#24194) had given the C library's
+/// run main's macOS numbering, 43 and 45 (values 75 and 79). Value 83 of 6-12 and value 75 of
+/// 6-13 then hold another vertex, whose reach libm moves within the agreement rule
+/// (4.00000000021566e-5 to 4.000000000118339e-5 and 4.0000000000890547e-5 to
+/// 4.000000000140187e-5), so not a moved tolerance. Edge 51 of 6-13 now settles at 5.99e-5,
+/// below main's 6.94e-5: a lowered edge, no longer a [`DROP_MARGIN`] raise.
 /// Fork (spareware-co-op/solidcore): `primitive.api_primitives`' `gen1108` keeps its row with
 /// the entities of the fork's topology. The fork's exact cap plane (`topology::trimming_tools`,
 /// a flat face's plane through a coordinate every loop point shares) puts the pyramid's base
@@ -143,11 +165,11 @@ const OPEN: &str = include_str!("trim_tolerance_open.tsv");
 /// it, that bound (`trim_raise_distance`, #18162), so `n = 2 r <= 2 d`. The raise is not
 /// needed for the trim (its `B` is within the old tolerance): the margin is upstream's, wider
 /// than the B-rep check needs (a gap within the tolerance), and moves every dropped trim
-/// kernel-wide (#20912). `blend.fillet_executive_p3`'s `corner3x2-union-overhang-corner-edges6-13-r1`
-/// edge 51 is one too: the stitch's lazy trim on the fillet corner (`get_or_create_uv_trim_curve`)
-/// raises it from 4e-5 to twice its trim's proved bound (`trim_raise_distance`: `B` = 3.53e-5,
-/// below the sampled 3.65e-5), past the old 6.94e-5, which covered `B` already. Each is
-/// certified as a raise whose every trim's `B` is within the new
+/// kernel-wide (#20912). (`blend.fillet_executive_p3`'s
+/// `corner3x2-union-overhang-corner-edges6-13-r1` edge 51 was one too, raised from 4e-5 to twice
+/// its trim's proved bound past main's 6.94e-5; with the maths through libm that bound puts it
+/// at 5.99e-5, below main's, so it is lowered.)
+/// Each is certified as a raise whose every trim's `B` is within the new
 /// tolerance (none need be past the old), and derived: the drop, made again on a copy of the
 /// body with the edge put back to its old tolerance, gives the new one bit for bit
 /// ([`drop_margin_raise`]). The edge's vertices follow it
@@ -158,12 +180,6 @@ const DROP_MARGIN: &[(&str, &str, usize, usize)] = &[
     ("topology.brep_p10", "gen0026", 0, 27),
     ("topology.brep_p10", "gen0026", 0, 31),
     ("topology.brep_p10", "gen0026", 0, 33),
-    (
-        "blend.fillet_executive_p3",
-        "corner3x2-union-overhang-corner-edges6-13-r1",
-        0,
-        51,
-    ),
 ];
 
 /// The smallest coordinate magnitude at which a `rounding-bound` entry is accepted: the class

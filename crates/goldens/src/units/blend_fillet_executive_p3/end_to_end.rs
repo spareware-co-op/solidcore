@@ -3887,8 +3887,10 @@ mod wr459_sphere_rows {
     /// (`fnv1a64` of its `Debug` form: main's, but for e1 r0.1, e1 r0.5 and e4 r0.5, whose
     /// definitions' leader and seed curves and nets moved by at most 1.03e-13 relative when
     /// the offset's extension became the default, each round re-certified against its
-    /// definition) and of main's other faces (`fnv1a64` of their sorted `geometry_text`s,
-    /// joined by newlines); and main's one sphere face.
+    /// definition, and for e1 r0.1 and e1 r0.5 again with the maths through libm, whose nets
+    /// moved by at most 3.2e-14 relative and e1 r0.5's net bound from 1.5479693609e-6 to
+    /// 1.5479693160e-6, each re-certified) and of main's other faces (`fnv1a64` of their
+    /// sorted `geometry_text`s, joined by newlines); and main's one sphere face.
     struct Row {
         name: &'static str,
         main_failures: &'static [Failure],
@@ -3942,7 +3944,7 @@ mod wr459_sphere_rows {
             added_on: 8,
             vertex: (27, [0x403627cf90d5c75d, 0xbe31ee9f830c0a25, 0xc0454a5b0aeac7b9], 4.2e-9),
             others: &[],
-            round_surface: 17087500646884337043,
+            round_surface: 18105172859609795957,
             main_faces: 14750437352760065621,
             main_sphere: 8,
         },
@@ -3952,7 +3954,7 @@ mod wr459_sphere_rows {
             added_on: 8,
             vertex: (27, [0x4036bf0d23081593, 0xbe56aa7ba247c332, 0xc0452256756ad4f1], 2.12e-8),
             others: &[],
-            round_surface: 4904801595854769515,
+            round_surface: 17132336358007312907,
             main_faces: 14750437352760065621,
             main_sphere: 8,
         },

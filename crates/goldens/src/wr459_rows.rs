@@ -38,7 +38,19 @@
 //! 45 and 135 degrees, whose angles that moves by 1 to 8 ulp (both values within the points' own
 //! rounding of the exact angle), and the result follows by 1e-9 to 1.5e-8 relative in the mass and
 //! the geometry blocks, with one topology hash (`edges6-13`). The values are a Linux run's, as this
-//! unit's last bits differ between machines; the rows' trim-count checks stay.
+//! unit's last bits differed between machines on the C library's maths; the rows' trim-count
+//! checks stay.
+//! Seven lines carry the values of the maths through libm (`math::det`, the same bits on every
+//! processor): `corner3x2-union-inset-side-step-edges15-19-r1`,
+//! `corner3x2-union-overhang-corner-edges6-12-r1` and `-edges6-13-r1`,
+//! `corner3x2-union-overhang-front-edges15-24-r1`, `issue_2176_tabbed_plate_disc_wall_r0_5`, and
+//! the `stubs3-union-` rows `inset-side-step-edges16-22-r1` and `overhang-corner-edges14-22-r1`.
+//! libm's last bits move the bound a fillet corner's edge settles at, with its two ends
+//! (edges15-19 -16.5 %, 6-12 -8.3 %, 6-13 -15.3 %, edges16-22 +5.1 %, each under the 8e-5 cap
+//! and certified by `certify::trim_tolerance`), the order of 6-12's and 6-13's vertices (one
+//! topology hash each), blend-face samples by at most 2.2e-6, and disc_wall's three near-zero
+//! mass terms within their certified enclosure; each line is this run's with main's trims put
+//! back.
 
 use std::collections::BTreeMap;
 
@@ -124,7 +136,7 @@ const ROWS: &[Row] = &[
     ),
     (
         "corner3x2-union-inset-side-step-edges15-19-r1",
-        0x5fe2_f945_57cc_4392,
+        0xc381_be9e_ba01_32ba,
         &[
             (17, 2, 1),
             (20, 2, 0),
@@ -150,7 +162,7 @@ const ROWS: &[Row] = &[
     ),
     (
         "corner3x2-union-overhang-corner-edges6-12-r1",
-        0xa8a9_81ce_86cd_c0d6,
+        0xf45c_7a7a_135a_1ee3,
         &[
             (10, 2, 1),
             (15, 2, 1),
@@ -167,7 +179,7 @@ const ROWS: &[Row] = &[
     ),
     (
         "corner3x2-union-overhang-corner-edges6-13-r1",
-        0xe1ea_65cc_f72c_db8f,
+        0x9213_7e94_3ea9_92f3,
         &[
             (11, 2, 1),
             (12, 2, 1),
@@ -189,7 +201,7 @@ const ROWS: &[Row] = &[
     ),
     (
         "corner3x2-union-overhang-front-edges15-24-r1",
-        0xfd74_c3ad_7ab2_636e,
+        0xef84_06b8_806e_ee3f,
         &[
             (17, 2, 0),
             (18, 2, 0),
@@ -206,7 +218,7 @@ const ROWS: &[Row] = &[
     ),
     (
         "issue_2176_tabbed_plate_disc_wall_r0_5",
-        0x3ced_fb2d_75dd_9353,
+        0x49b0_36c3_8331_f774,
         &[
             (1, 2, 1),
             (2, 2, 1),
@@ -704,7 +716,7 @@ const ROWS: &[Row] = &[
     ),
     (
         "stubs3-union-inset-side-step-edges16-22-r1",
-        0xb8bd_6604_0528_af37,
+        0x173b_1db7_a46d_b44d,
         &[
             (14, 2, 1),
             (19, 2, 1),
@@ -742,7 +754,7 @@ const ROWS: &[Row] = &[
     ),
     (
         "stubs3-union-overhang-corner-edges14-22-r1",
-        0xa7fa_f295_5ec3_26a8,
+        0xae85_7625_8027_99da,
         &[
             (2, 2, 1),
             (3, 2, 1),

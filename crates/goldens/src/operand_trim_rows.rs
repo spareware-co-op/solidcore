@@ -1121,10 +1121,13 @@ mod local_operation {
 ///
 /// The two rows re-recorded on this kernel list every value that differs from main's row:
 /// `extended_surface_7_LShape_I` 16 (values a few ulps from main's in both bodies) and
-/// `fillet_group_fillet1019_rb23` 5: #17739 raises one vertex tolerance to cover twice its
+/// `fillet_group_fillet1019_rb23` 18: #17739 raises one vertex tolerance to cover twice its
 /// vertex's gap, 4.7505e-4 in both bodies (`base_geometry[267]`, `feature0_geometry[171]`,
-/// main 4.4536e-4), and three values of `feature0_geometry` move from main's 2.2107e-4 to
-/// 4.2002e-4. All are classed against main's values like any moved value.
+/// main 4.4536e-4), three values of `feature0_geometry` move from main's 2.2107e-4 to
+/// 4.2002e-4, and the maths through libm (`math::det`) moves thirteen by its last bits: ten
+/// geometry values of main's 2.5826e-4 and 1.5268e-4 by at most 2.4e-12 relative, and three
+/// record values by one unit in the last place. All are classed against main's values like any
+/// moved value.
 mod feature_executive {
     use super::{certify_body, plain_digest, Class, FALSE_POSITIVES};
     use crate::units::blend_feature_executive::{result_breps, Runner};
